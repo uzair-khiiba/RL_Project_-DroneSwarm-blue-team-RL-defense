@@ -1,0 +1,228 @@
+\documentclass[10pt,twocolumn,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cleveref}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{2pt}
+\graphicspath{{../figures/}}
+\input{numbers.tex}
+
+\title{\textbf{Reinforcement Learning for Blue-Team Defence\\of a Simulated Drone Swarm Network}}
+\author{Uzair Ahmed Khuhro (29173) \and Rashid Hussain (29152)\\[2pt]
+\small CSE 482 Reinforcement Learning, Institute of Business Administration Karachi, Fall 2026}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Drone swarms depend on peer-to-peer links to relay mission data, which makes their network an attack
+surface. We study automated cyber defence of an 18-drone swarm in CybORG's DroneSwarm scenario
+(CAGE Challenge~3), where a worm hijacks drones and every drone carries its own defender agent that sees only
+a local, partial view of the network. We frame the task as a cooperative partially observable
+multi-agent problem and work through the course methods in order: $k$-armed bandits over defence strategies,
+dynamic programming on a learned abstract model, Monte Carlo control, SARSA and Q-learning, Double DQN,
+REINFORCE, and PPO with a centralised critic. Learning from scratch is difficult because an individual
+defender's action changes the team reward by about 0.05 per step, while the reward noise has a standard
+deviation of about 3. Our main agent is therefore warm-started by behaviour cloning of a hand-written rule and
+fine-tuned with PPO, using difference-reward credit for successful recaptures. All agents are evaluated on \numEvalMissions{} unseen missions against six
+hand-written baselines and on four unseen scenario variations. \abstractResult{} We release code,
+reproducible experiments, a 3D Blender replay and an interactive dashboard of real recorded missions.
+\end{abstract}
+
+% ------------------------------------------------------------------
+\section{Introduction}
+Swarms of small unmanned aircraft coordinate through short-range radio links: each drone relays data
+for its neighbours and the topology changes as the swarm flies. A compromised drone can therefore
+intercept, alter or drop traffic for the whole swarm, and malware can spread drone-to-drone. Defending such
+a network by hand is hard: defenders act with incomplete information, every defensive action has a cost
+(blocking a neighbour also blocks legitimate traffic), and an attack unfolds over hundreds of decisions.
+
+We ask whether reinforcement learning (RL) can learn an effective, \emph{decentralised} defence policy for
+this setting, and how the methods taught in the course behave on it, from the simplest (bandits) to the
+most capable (actor-critic policy gradients). The study is entirely simulated: we use the open-source Cyber
+Operations Research Gym (CybORG)~\cite{cyborg} and never touch real systems.
+
+\textbf{Contributions.} (i) An RL formulation of swarm defence with a parameter-shared policy for 18
+agents; (ii) a controlled comparison of eight learning methods spanning the course, all sharing one
+evaluation protocol; (iii) a diagnosis of \emph{why} learning from scratch fails here (a per-agent
+signal-to-noise ratio below 0.03) and a remedy combining behaviour cloning, a centralised critic and
+difference-reward credit, with ablations of each component; (iv) a behavioural
+analysis showing what the learned policy reacts to; (v) open tooling for visual inspection: a live 2D viewer,
+3D Blender renders and a web replay of real recorded missions.
+
+% ------------------------------------------------------------------
+\section{Problem definition and why RL}
+\textbf{Scenario.} CybORG's \texttt{DroneSwarmScenarioGenerator} (v3.1) simulates 18 drones in a
+$100\times100$ area. Drones move with swarming dynamics; two drones are linked when they are closer than 30 units, and data is routed
+over the resulting graph with limited bandwidth (100 units per link). Hardware Trojans activate at
+random (rate 0.05 per step) and launch a worm (\texttt{RedDroneWormAgent}) that exploits neighbours,
+escalates to root (\emph{seizing} the drone and evicting its defender), floods bandwidth and intercepts
+data. Eighteen green agents send mission data every step.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{fig01_scenario.png}
+\caption{The DroneSwarm scenario, rendered in Blender from a recorded CybORG mission (step 210, the same
+mission and attacker on both sides). Left: no defence; the worm has seized most drones (red), and 27\% of
+mission data has been delivered. Right: our learned defenders keep all 18 drones secure (blue), and green
+beams are recapture attempts; 87\% of data delivered. Ground glow shows each drone's state.}
+\label{fig:scenario}
+\end{figure*}
+
+\textbf{Objective.} Blue must keep data flowing for the 500-step mission. The only feedback is the team
+reward: $-1$ for every failed transfer per step, so the best achievable return is $0$; if \emph{every}
+defender is evicted the mission is lost and an extra penalty of $-18$ for each remaining step is applied.
+
+\textbf{Why not a fixed rule?} Measured in \cref{sec:results}, simple rules either over-react (blocking
+traffic cuts the swarm's own links: \emph{React+Block} is no better than doing nothing) or under-react (a
+defender that only purges its own drone cannot recover drones that are already lost). The right action
+depends on a hidden, evolving state and on delayed consequences: an eviction prevented now protects
+traffic hundreds of steps later. This is a sequential decision problem under partial observability.
+
+\textbf{Why not supervised learning?} There are no labelled ``correct'' defensive actions, and the value
+of an action is only revealed later through the reward. RL learns from that delayed signal directly.
+
+% ------------------------------------------------------------------
+\section{Related work}
+CybORG~\cite{cyborg} was released with the TTCP CAGE challenges~\cite{cage3}, which pose autonomous
+cyber defence as RL benchmarks; CAGE~1--2 consider a single enterprise defender, while CAGE~3 (used here)
+introduces decentralised multi-agent defence of a drone swarm. Prior work on autonomous cyber defence mostly
+uses deep RL (DQN, PPO) with hand-designed observation wrappers and hierarchical action
+selection~\cite{foley2022,kiely2023}. Our learners follow the canonical textbook
+formulations~\cite{sutton2018}: bandits (Ch.~2), dynamic programming (Ch.~4), Monte Carlo control
+(Ch.~5), TD control (Ch.~6), function approximation~\cite{mnih2015,vanhasselt2016} and policy
+gradients~\cite{williams1992,schulman2017,schulman2016gae}. For multiple cooperating agents we follow
+centralised training with decentralised execution (CTDE) and parameter sharing, as in MAPPO~\cite{mappo};
+our factored action head relates to work on parameterised action spaces~\cite{hausknecht2016}.
+
+% ------------------------------------------------------------------
+\section{RL formulation and environment design}
+\label{sec:formulation}
+We model the task as a decentralised POMDP
+$\langle \mathcal{I},\mathcal{S},\{\mathcal{A}_i\},T,R,\{\Omega_i\},O,\gamma\rangle$ with $|\mathcal{I}|=18$
+blue agents that share the reward $R$.
+
+\textbf{Observation} ($o_i$, 108 integers from CybORG). Success of the last action; the IPs drone $i$ is
+blocking; a malicious-process flag on drone $i$; malicious connections seen by drone $i$, indexed by source
+drone; and the positions of all drones. Crucially, agents \emph{cannot} see which drones are compromised or
+defended (we measured that the per-drone ``session'' field agrees with true defender presence only 13\%
+of the time, and the process flag fires on only 6 of 33 steps where red is present). For neural networks we
+build a 138-dimensional feature vector: one-hot encodings, positions/100, distances to every drone, a
+one-hot agent id, the time fraction $t/500$, and the type of the agent's previous action.
+
+\textbf{Actions.} Each agent has 56 raw actions: \texttt{RetakeControl}$\times$18 targets,
+\texttt{RemoveOtherSessions} (own drone), \texttt{BlockTraffic}$\times$18, \texttt{AllowTraffic}$\times$18 and
+\texttt{Sleep}. We also define five \emph{macro-actions} that a learner can choose instead:
+\emph{Sleep}, \emph{Remove} (purge own drone), \emph{RetakeSuspect} (retake a drone that is sending
+malicious traffic, else a random one), \emph{BlockSuspect} and \emph{AllowAll}. Macro-actions only fix how
+an action type picks its target from the agent's own observation; \emph{when} to use which type is learned.
+
+\textbf{Dynamics and termination.} All agents act simultaneously; CybORG resolves actions by priority,
+moves the swarm, updates links and bandwidth, then runs red and green. An episode ends after 500 steps or
+when no defender remains. Agents that are evicted leave the episode and \emph{rejoin} if a teammate
+recaptures their drone; we treat eviction as truncation (bootstrapping from the last value) rather than
+as a terminal zero-reward state, which would otherwise make being evicted look attractive, since every
+reward is non-positive.
+
+\textbf{Reward scaling and credit.} Learners use $r/18\in[-1,0]$ per step; returns are always reported
+unscaled using the team reward only. All 18 agents receive the same team reward, so one agent's action
+barely moves it. A diagnostic over 8 missions under a uniformly random macro policy measured, for each
+situation and macro-action, the 20-step discounted (scaled) return that followed. In the two common
+situations (``malicious traffic seen'', 11k samples; ``all quiet'', 52k samples) the means of the five actions
+differed by at most $0.09$, while a single sample had a standard deviation of about $3.2$, a
+signal-to-noise ratio below $0.03$ (\texttt{scripts/diagnose\_signal.py}). We therefore add a small
+\emph{difference-reward}-style credit~\cite{wolpert2002,agogino2008} to the learning signal: $+2$ (before
+scaling) when an agent's \texttt{RetakeControl} succeeds and $+1$ when \texttt{RemoveOtherSessions}
+succeeds. These terms approximate the agent's marginal contribution: a recaptured drone restores the links
+through it. We also implemented potential-based shaping~\cite{ng1999,devlin2011} with
+$\Phi(s)=-(\#\text{red footholds})$. It gave no measurable benefit and is off ($\beta=0$) in all reported
+runs.
+
+\textbf{Engineering.} We wrote a drop-in cached version of CybORG's PettingZoo wrapper (35\% faster). A
+unit test checks that it produces identical observations, rewards and termination to the original for the
+same seed and actions. Episodes run in parallel across CPU cores. Training and evaluation seeds never overlap.
+
+% ------------------------------------------------------------------
+\section{Agents and algorithms}
+All 18 agents execute \emph{one shared policy} on their own observations (parameter sharing), so a single
+learner improves every drone at once and the policy is independent of which drone it runs on.
+
+\textbf{1. $k$-armed bandit.} Arms are the six fixed defence strategies; a pull is one entire mission and the
+reward is the delivery rate. We compare $\varepsilon$-greedy, optimistic initial values, UCB and gradient
+bandits~\cite[Ch.~2]{sutton2018}. Each pull is expensive (about 5\,s), so we first recorded 40 real missions per arm
+and then replayed 2000 independent bandit runs by sampling from those recorded outcomes.
+
+\textbf{2--5. Tabular control on a 24-state abstraction.} The state is (last-action success $\in\{0,1,2\}$)
+$\times$ (process flag) $\times$ (any malicious connection) $\times$ (any IP blocked); the actions are the 5
+macro-actions. One table is shared by all agents. \emph{DP}: we estimate $\hat P(s'|s,a)$ and
+$\hat R(s,a)$ from experience (certainty equivalence) and solve the model with value iteration; this
+illustrates that DP needs a model, which CybORG does not expose analytically. \emph{MC}: on-policy
+first-visit Monte Carlo control with $\varepsilon$-soft policies. \emph{SARSA} and \emph{Q-learning}:
+one-step TD control ($\alpha=0.05$, $\gamma=0.95$, $\varepsilon$ decayed $0.5\to0.05$).
+
+\textbf{6. Double DQN.} A 2$\times$256 MLP $Q(o,\cdot)$ over the 5 macro-actions, trained with experience
+replay (300k transitions, 600 updates of batch 256 per iteration), Double-DQN targets~\cite{vanhasselt2016},
+Polyak target updates ($\tau=0.005$), the Huber loss and $\varepsilon$ decaying $1\to0.05$ over 240 missions.
+
+\textbf{7. REINFORCE with baseline}~\cite{williams1992} over the macro-actions: Monte Carlo returns $G_t$
+with a learned value baseline, so that $\nabla J=\mathbb{E}[\nabla\log\pi(a_t|o_t)(G_t-V(o_t))]$. Two learning
+rates are reported: $10^{-3}$ and $10^{-4}$.
+
+\textbf{8. PPO}~\cite{schulman2017} with GAE ($\gamma=0.99$, $\lambda=0.95$)~\cite{schulman2016gae},
+clip $0.2$, 6 epochs, minibatch 2048 and gradient-norm clipping at 0.5. Two design choices address the
+multi-agent credit-assignment problem. (a) A \textbf{centralised critic} $V(o_i,s)$ that, during training only,
+also receives the true swarm state $s$ (which drones are defended, have a red foothold or are seized). This reduces the variance of the advantage
+without giving the deployed actor $\pi(a|o_i)$ any privileged information (CTDE~\cite{mappo}).
+(b) For the raw action space, a \textbf{factored head} $\pi(a)=\pi(\text{type})\,\pi(\text{target}|\text{type})$.
+It is still a distribution over all 56 actions, but it starts uniform over the five action \emph{types}.
+A flat softmax starts with 64\% of its probability on Block/Allow, which cuts the swarm's own links.
+
+\textbf{9. Main agent: behaviour cloning + PPO.} PPO from a random initialisation must discover, through the
+noisy team signal, that recapturing flagged drones pays off; within our budget it does not get there
+(\cref{sec:results}). Following the common practice of initialising RL from demonstrations (e.g.\ AlphaStar~\cite{vinyals2019}; DAgger-style imitation~\cite{ross2011}), we first \emph{clone} the
+React+Retake rule. Over 24 teacher missions (186k agent-steps), we minimise the cross-entropy of the actor
+over macro-actions (8 epochs, 95\% agreement) and regress the centralised critic onto the teacher's
+discounted returns. Its output bias is initialised to the mean return, so the critic is not wildly wrong
+when PPO starts. We then fine-tune with PPO for 320 missions (learning rate $3\cdot10^{-4}$, entropy
+coefficient $0.01$, credit as above). This turns the problem from \emph{search} into \emph{improvement}:
+PPO only has to discover where the rule is wrong. The rule's main weakness is that it retakes too eagerly,
+and every \texttt{RetakeControl} consumes bandwidth.
+
+% ------------------------------------------------------------------
+\section{Experimental setup}
+\textbf{Baselines.} \emph{Sleep}; \emph{Random} (raw actions); \emph{Always Remove}; \emph{React+Block}
+(remove if infected, otherwise block the source of malicious traffic); \emph{Patrol} (retake a suspect or
+a random drone 30\% of the time, otherwise remove); and \emph{React+Retake}: remove if infected, otherwise retake
+the source of malicious traffic, otherwise remove. React+Retake is the strongest rule we found and is the bar
+the learners must clear.
+
+\textbf{Protocol.} Each policy is evaluated on the same \numEvalMissions{} held-out mission seeds (the
+attacker and swarm motion are identical across policies for a given seed). We report the mean return with 95\%
+confidence intervals and, because every policy faces the same missions, \emph{paired} differences tested
+with a two-sided sign-flip permutation test ($2\cdot10^5$ permutations). We also report the share of mission data delivered, the mean number of drones still defended, and the
+mission-loss rate. Robustness is tested on four variations never seen in training: low attack rate (0.02),
+double attack rate (0.10), three drones infected at $t=0$, and a shorter radio range (20). Training budgets:
+160 missions for the tabular methods, \trainBudgetDeep{} missions for the deep methods, and 3 seeds for the
+main agent. Ablations (one seed each, 240 missions) remove one component at a time: no credit, a local
+critic (no CTDE), no BC warm start (PPO from scratch on macro-actions), and no BC on raw actions.
+
+% ------------------------------------------------------------------
+\section{Results and analysis}
+\label{sec:results}
+\input{results_body.tex}
+
+% ------------------------------------------------------------------
+\section{Conclusion and future work}
+\input{conclusion_body.tex}
+
+\small
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+\end{document}

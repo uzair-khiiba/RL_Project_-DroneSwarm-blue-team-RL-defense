@@ -1,0 +1,119 @@
+\begin{thebibliography}{18}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Standen et~al.(2021)Standen, Lucas, Bowman, Richer, Kim, and
+  Marriott]{cyborg}
+Maxwell Standen, Martin Lucas, David Bowman, Toby~J. Richer, Junae Kim, and
+  Damian Marriott.
+\newblock {CybORG}: A gym for the development of autonomous cyber agents.
+\newblock IJCAI-21 1st International Workshop on Adaptive Cyber Defense.
+  arXiv:2108.09118, 2021.
+
+\bibitem[{CAGE Challenge Team}(2022)]{cage3}
+{CAGE Challenge Team}.
+\newblock {TTCP CAGE} challenge 3.
+\newblock \url{https://github.com/cage-challenge/cage-challenge-3}, 2022.
+
+\bibitem[Foley et~al.(2022)Foley, Hicks, Highnam, and Mavroudis]{foley2022}
+Myles Foley, Chris Hicks, Kate Highnam, and Vasilios Mavroudis.
+\newblock Autonomous network defence using reinforcement learning.
+\newblock ACM ASIA CCS 2022. arXiv:2201.08413, 2022.
+
+\bibitem[Kiely et~al.(2023)Kiely, Bowman, Standen, and Moir]{kiely2023}
+Matthew Kiely, David Bowman, Maxwell Standen, and Christopher Moir.
+\newblock Autonomous agents for cyber defence: Hierarchical approaches and
+  hybrid methods.
+\newblock arXiv:2304.05408, 2023.
+
+\bibitem[Sutton and Barto(2018)]{sutton2018}
+Richard~S. Sutton and Andrew~G. Barto.
+\newblock \emph{Reinforcement Learning: An Introduction}.
+\newblock MIT Press, 2nd edition, 2018.
+
+\bibitem[Mnih et~al.(2015)]{mnih2015}
+Volodymyr Mnih et~al.
+\newblock Human-level control through deep reinforcement learning.
+\newblock \emph{Nature}, 518:\penalty0 529--533, 2015.
+
+\bibitem[van Hasselt et~al.(2016)van Hasselt, Guez, and Silver]{vanhasselt2016}
+Hado van Hasselt, Arthur Guez, and David Silver.
+\newblock Deep reinforcement learning with double {Q}-learning.
+\newblock In \emph{AAAI}, 2016.
+
+\bibitem[Williams(1992)]{williams1992}
+Ronald~J. Williams.
+\newblock Simple statistical gradient-following algorithms for connectionist
+  reinforcement learning.
+\newblock \emph{Machine Learning}, 8:\penalty0 229--256, 1992.
+
+\bibitem[Schulman et~al.(2017)Schulman, Wolski, Dhariwal, Radford, and
+  Klimov]{schulman2017}
+John Schulman, Filip Wolski, Prafulla Dhariwal, Alec Radford, and Oleg Klimov.
+\newblock Proximal policy optimization algorithms.
+\newblock arXiv:1707.06347, 2017.
+
+\bibitem[Schulman et~al.(2016)Schulman, Moritz, Levine, Jordan, and
+  Abbeel]{schulman2016gae}
+John Schulman, Philipp Moritz, Sergey Levine, Michael Jordan, and Pieter
+  Abbeel.
+\newblock High-dimensional continuous control using generalized advantage
+  estimation.
+\newblock In \emph{ICLR}, 2016.
+
+\bibitem[Yu et~al.(2022)Yu, Velu, Vinitsky, Gao, Wang, Bayen, and Wu]{mappo}
+Chao Yu, Akash Velu, Eugene Vinitsky, Jiaxuan Gao, Yu~Wang, Alexandre Bayen,
+  and Yi~Wu.
+\newblock The surprising effectiveness of {PPO} in cooperative multi-agent
+  games.
+\newblock In \emph{NeurIPS Datasets and Benchmarks}, 2022.
+
+\bibitem[Hausknecht and Stone(2016)]{hausknecht2016}
+Matthew Hausknecht and Peter Stone.
+\newblock Deep reinforcement learning in parameterized action space.
+\newblock In \emph{ICLR}, 2016.
+
+\bibitem[Wolpert and Tumer(2001)]{wolpert2002}
+David~H. Wolpert and Kagan Tumer.
+\newblock Optimal payoff functions for members of collectives.
+\newblock \emph{Advances in Complex Systems}, 4\penalty0 (2--3):\penalty0
+  265--279, 2001.
+
+\bibitem[Agogino and Tumer(2008)]{agogino2008}
+Adrian~K. Agogino and Kagan Tumer.
+\newblock Analyzing and visualizing multiagent rewards in dynamic and
+  stochastic domains.
+\newblock \emph{Autonomous Agents and Multi-Agent Systems}, 17\penalty0
+  (2):\penalty0 320--338, 2008.
+
+\bibitem[Ng et~al.(1999)Ng, Harada, and Russell]{ng1999}
+Andrew~Y. Ng, Daishi Harada, and Stuart Russell.
+\newblock Policy invariance under reward transformations: Theory and
+  application to reward shaping.
+\newblock In \emph{Proceedings of the 16th International Conference on Machine
+  Learning (ICML)}, pages 278--287, 1999.
+
+\bibitem[Devlin and Kudenko(2011)]{devlin2011}
+Sam Devlin and Daniel Kudenko.
+\newblock Theoretical considerations of potential-based reward shaping for
+  multi-agent systems.
+\newblock In \emph{Proceedings of the 10th International Conference on
+  Autonomous Agents and Multiagent Systems (AAMAS)}, pages 225--232, 2011.
+
+\bibitem[Vinyals et~al.(2019)]{vinyals2019}
+Oriol Vinyals et~al.
+\newblock Grandmaster level in {StarCraft II} using multi-agent reinforcement
+  learning.
+\newblock \emph{Nature}, 575:\penalty0 350--354, 2019.
+
+\bibitem[Ross et~al.(2011)Ross, Gordon, and Bagnell]{ross2011}
+St{\'e}phane Ross, Geoffrey Gordon, and Drew Bagnell.
+\newblock A reduction of imitation learning and structured prediction to
+  no-regret online learning.
+\newblock In \emph{Proceedings of the 14th International Conference on
+  Artificial Intelligence and Statistics (AISTATS)}, pages 627--635, 2011.
+
+\end{thebibliography}

@@ -1,0 +1,26 @@
+\begin{tabular}{lrrrrr}
+\toprule
+Policy & Return $\pm$ 95\% CI & Deliv.\,\% & Def. & Seized & Lost\,\% \\
+\midrule
+Sleep (no defence) & -8{,}300 $\pm$ 142 & 7.8 & 6.4 & 11.6 & 77 \\
+Random (raw) & -8{,}457 $\pm$ 62 & 6.0 & 10.0 & 8.0 & 7 \\
+Always Remove & -7{,}330 $\pm$ 227 & 18.6 & 9.8 & 8.2 & 0 \\
+React+Block & -8{,}321 $\pm$ 75 & 7.5 & 9.4 & 8.6 & 7 \\
+Patrol & -6{,}581 $\pm$ 280 & 26.9 & 11.9 & 6.1 & 13 \\
+React+Retake (best rule) & -3{,}346 $\pm$ 377 & 62.8 & 16.1 & 1.9 & 0 \\
+\midrule
+Value iteration (DP) & -3{,}608 $\pm$ 326 & 59.9 & 15.7 & 2.3 & 0 \\
+MC control & -3{,}360 $\pm$ 376 & 62.7 & 16.0 & 2.0 & 0 \\
+SARSA & -4{,}527 $\pm$ 587 & 49.7 & 13.8 & 4.2 & 7 \\
+Q-learning & -3{,}686 $\pm$ 460 & 59.0 & 15.9 & 2.1 & 0 \\
+Double DQN & -7{,}231 $\pm$ 311 & 19.7 & 10.8 & 7.2 & 3 \\
+REINFORCE (lr $10^{-3}$) & -8{,}300 $\pm$ 142 & 7.8 & 6.4 & 11.6 & 77 \\
+REINFORCE (lr $10^{-4}$) & -5{,}187 $\pm$ 366 & 42.4 & 13.9 & 4.1 & 0 \\
+PPO scratch (raw) & -8{,}089 $\pm$ 82 & 10.1 & 10.3 & 7.7 & 3 \\
+PPO scratch (macro) & -4{,}850 $\pm$ 479 & 46.1 & 14.3 & 3.7 & 0 \\
+Behaviour cloning (3 seeds) & -3{,}574 $\pm$ 210 & 60.3 & 16.3 & 1.7 & 0 \\
+BC+PPO{,} no credit & -3{,}027 $\pm$ 257 & 66.4 & 16.5 & 1.5 & 0 \\
+BC+PPO{,} local critic & \textbf{-2{,}803 $\pm$ 258} & 68.9 & 16.8 & 1.2 & 0 \\
+\textbf{BC+PPO (ours)} (3 seeds) & -2{,}956 $\pm$ 188 & 67.2 & 16.7 & 1.3 & 0 \\
+\bottomrule
+\end{tabular}

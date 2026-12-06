@@ -1,0 +1,22 @@
+{
+  "algo": "ppo",
+  "seed": 0,
+  "iters": 25,
+  "episodes_per_iter": 4,
+  "gamma": 0.99,
+  "lam": 0.95,
+  "lr": 0.001,
+  "clip": 0.2,
+  "epochs": 10,
+  "minibatch": 2048,
+  "ent_coef": 0.001,
+  "vf_coef": 0.5,
+  "max_grad_norm": 0.5,
+  "hidden": [
+    256,
+    256
+  ],
+  "macro": false,
+  "central": false,
+  "scenario": null
+}

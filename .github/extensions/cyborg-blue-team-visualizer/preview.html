@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CybORG DroneSwarm: RL Agent Preview</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #0b1220;
+        color: #e6edf7;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+      }
+
+      * { box-sizing: border-box; }
+      body { margin: 0; min-width: 320px; }
+      .shell { max-width: 1280px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 48px) 36px; }
+      .eyebrow { color: #75d7c1; font-size: .75rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+      h1 { margin: 9px 0 8px; font-size: clamp(1.7rem, 3.5vw, 2.7rem); line-height: 1.08; letter-spacing: -.035em; }
+      .lede { max-width: 760px; margin: 0; color: #9eacc1; line-height: 1.6; }
+      .notice { display: flex; gap: 12px; align-items: flex-start; margin: 24px 0; padding: 14px 16px; border: 1px solid #735b28; border-radius: 12px; background: #211b10; color: #f2d48f; line-height: 1.5; }
+      .notice strong { color: #ffe4a8; }
+      .layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 18px; align-items: stretch; }
+      .panel { border: 1px solid #263449; border-radius: 16px; background: #111b2b; box-shadow: 0 16px 42px #050a1270; }
+      .network-panel { overflow: hidden; }
+      .panel-heading { display: flex; justify-content: space-between; gap: 16px; align-items: start; padding: 20px 22px 4px; }
+      h2 { margin: 0; font-size: 1.1rem; letter-spacing: -.01em; }
+      .muted { color: #91a1b7; font-size: .86rem; line-height: 1.5; }
+      .badge { flex: 0 0 auto; padding: 6px 9px; border: 1px solid #38516d; border-radius: 99px; color: #b7c8dd; font-size: .75rem; font-weight: 700; }
+      .network-wrap { padding: 12px 12px 4px; }
+      svg { display: block; width: 100%; height: auto; min-height: 250px; }
+      .link { stroke: #31455e; stroke-width: 1.4; opacity: .78; }
+      .node { fill: #16263a; stroke: #54708e; stroke-width: 2; }
+      .focus-halo { fill: #133c47; stroke: #63dcc5; stroke-width: 2.5; }
+      .node-label { fill: #e4edf7; font-size: 11px; font-weight: 700; text-anchor: middle; }
+      .node-sub { fill: #94a8c1; font-size: 8px; text-anchor: middle; }
+      .role-blue { fill: #6ea8fe; }
+      .role-green { fill: #67d6a5; }
+      .role-red { fill: #ff8585; }
+      .map-caption { padding: 0 22px 20px; color: #91a1b7; font-size: .8rem; }
+      .legend { display: flex; flex-wrap: wrap; gap: 10px 18px; padding: 13px 22px; border-top: 1px solid #263449; color: #b7c5d8; font-size: .78rem; }
+      .legend span { display: inline-flex; gap: 7px; align-items: center; }
+      .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+      .side { display: flex; flex-direction: column; gap: 18px; }
+      .side-card { padding: 18px; }
+      .side-card h2 { margin-bottom: 12px; }
+      .agent-chip { display: flex; align-items: center; gap: 11px; padding: 12px; border: 1px solid #27675e; border-radius: 12px; background: #102a2c; }
+      .agent-icon { display: grid; width: 36px; height: 36px; flex: 0 0 auto; place-items: center; border-radius: 10px; background: #164b4a; color: #7be2ce; font-weight: 800; }
+      .agent-chip strong, .agent-chip small { display: block; }
+      .agent-chip small { margin-top: 4px; color: #9fc2c0; }
+      .flow { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+      .flow li { display: flex; gap: 10px; align-items: center; padding: 9px 10px; border-radius: 9px; background: #172437; color: #c7d4e4; font-size: .84rem; }
+      .step { display: grid; width: 21px; height: 21px; flex: 0 0 auto; place-items: center; border-radius: 50%; background: #263d58; color: #9fc8ff; font-size: .72rem; font-weight: 800; }
+      .actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+      .action { padding: 6px 8px; border: 1px solid #344a63; border-radius: 7px; color: #becde0; font-size: .73rem; }
+      .small-note { margin: 12px 0 0; color: #899bb1; font-size: .78rem; line-height: 1.5; }
+      .footer { margin-top: 18px; color: #8394aa; font-size: .77rem; line-height: 1.5; }
+      a { color: #92c5ff; }
+      @media (max-width: 850px) {
+        .layout { grid-template-columns: 1fr; }
+        .side { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+      }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header>
+        <div class="eyebrow">CSE 482 · Proposed RL project</div>
+        <h1>Where the blue-team agent works</h1>
+        <p class="lede">A visual orientation to CybORG’s DroneSwarm scenario: the simulated hosts, blue-team controller, and the decision loop the project would study.</p>
+      </header>
+
+      <aside class="notice" role="note">
+        <span aria-hidden="true">ⓘ</span>
+        <div><strong>Illustrative preview — not a live simulation.</strong> The project has not yet installed or run CybORG. This view explains the proposed setup; live observations, agent actions, and telemetry are not connected.</div>
+      </aside>
+
+      <div class="layout">
+        <section class="panel network-panel" aria-labelledby="network-title">
+          <div class="panel-heading">
+            <div>
+              <h2 id="network-title">Simulated DroneSwarm network</h2>
+              <div class="muted">Default scenario configuration: 18 simulated drone hosts</div>
+            </div>
+            <span class="badge">CybORG · simulation</span>
+          </div>
+          <div class="network-wrap">
+            <svg viewBox="0 0 760 370" role="img" aria-labelledby="map-title map-desc">
+              <title id="map-title">Illustrative map of 18 CybORG DroneSwarm hosts</title>
+              <desc id="map-desc">Eighteen simulated drone hosts connected as an abstract network. Blue, green, and red agent roles are shown at each host. Drone 00 is highlighted as an example host for a blue-team policy. The drawing does not show a live simulation state.</desc>
+              <g aria-hidden="true">
+                <path class="link" d="M92 78 L207 78 L322 78 L437 78 L552 78 L667 78 M92 185 L207 185 L322 185 L437 185 L552 185 L667 185 M92 292 L207 292 L322 292 L437 292 L552 292 L667 292 M92 78 L92 185 L92 292 M207 78 L207 185 L207 292 M322 78 L322 185 L322 292 M437 78 L437 185 L437 292 M552 78 L552 185 L552 292 M667 78 L667 185 L667 292 M92 78 L207 185 L322 292 M667 78 L552 185 L437 292"/>
+              </g>
+              <g transform="translate(92 78)">
+                <circle class="focus-halo" r="30"/><text class="node-label" y="-3">drone_00</text><text class="node-sub" y="11">B · G · R*</text>
+              </g>
+              <g transform="translate(207 78)"><circle class="node" r="26"/><text class="node-label" y="-3">drone_01</text><text class="node-sub" y="11">B · G · R</text></g>
+              <g transform="translate(322 78)"><circle class="node" r="26"/><text class="node-label" y="-3">drone_02</text><text class="node-sub" y="11">B · G · R</text></g>
+              <g transform="translate(437 78)"><circle class="node" r="26"/><text class="node-label" y="-3">drone_03</text><text class="node-sub" y="11">B · G · R</text></g>
+              <g transform="translate(552 78)"><circle class="node" r="26"/><text class="node-label" y="-3">drone_04</text><text class="node-sub" y="11">B · G · R</text></g>
+              <g transform="translate(667 78)"><circle class="node" r="26"/><text class="node-label" y="-3">drone_05</text><text class="node-sub" y="11">B · G · R</text></g>
+              <g transform="translate(92 185)"><circle class="node" r="26"/><text class="node-label" y="-3">drone_06</text><text class="node-sub" y="11">B · G · R</text></g>
+              <g transform="translate(207 185)"><circle class="node" r="26"/><text class="node-label" y="-3">drone_07</text><text class="node-sub" y="11">B · G · R</text></g>
+              <g transform="translate(322 185)"><circle class="node" r="26"/><text class="node-label" y="-3">drone_08</text><text class="node-sub" y="11">B · G · R</text></g>
+              <g transform="translate(437 185)"><circle class="node" r="26"/><text class="node-label" y="-3">drone_09</text><text class="node-sub" y="11">B · G · R</text></g>
+              <g transform="translate(552 185)"><circle class="node" r="26"/><text class="node-label" y="-3">drone_10</text><text class="node-sub" y="11">B · G · R</text></g>
+              <g transform="translate(667 185)"><circle class="node" r="26"/><text class="node-label" y="-3">drone_11</text><text class="node-sub" y="11">B · G · R</text></g>
+              <g transform="translate(92 292)"><circle class="node" r="26"/><text class="node-label" y="-3">drone_12</text><text class="node-sub" y="11">B · G · R</text></g>
+              <g transform="translate(207 292)"><circle class="node" r="26"/><text class="node-label" y="-3">drone_13</text><text class="node-sub" y="11">B · G · R</text></g>
+              <g transform="translate(322 292)"><circle class="node" r="26"/><text class="node-label" y="-3">drone_14</text><text class="node-sub" y="11">B · G · R</text></g>
+              <g transform="translate(437 292)"><circle class="node" r="26"/><text class="node-label" y="-3">drone_15</text><text class="node-sub" y="11">B · G · R</text></g>
+              <g transform="translate(552 292)"><circle class="node" r="26"/><text class="node-label" y="-3">drone_16</text><text class="node-sub" y="11">B · G · R</text></g>
+              <g transform="translate(667 292)"><circle class="node" r="26"/><text class="node-label" y="-3">drone_17</text><text class="node-sub" y="11">B · G · R</text></g>
+            </svg>
+          </div>
+          <div class="map-caption">* Highlighted host is an example target for the proposed policy, not a selected or active host. B/G/R denote agent roles in the scenario, not live activity. Network links and positions are schematic and do not represent measured topology.</div>
+          <div class="legend" aria-label="Legend">
+            <span><i class="dot" style="background:#63dcc5"></i>Example policy focus</span>
+            <span><i class="dot" style="background:#54708e"></i>Other simulated hosts</span>
+            <span>
+              <i class="dot role-blue"></i><i class="dot role-green"></i><i class="dot role-red"></i>
+              B/G/R agent roles (not active-state indicators)
+            </span>
+          </div>
+        </section>
+
+        <aside class="side" aria-label="Agent and decision loop">
+          <section class="panel side-card">
+            <h2>Policy under study</h2>
+            <div class="agent-chip">
+              <div class="agent-icon" aria-hidden="true">RL</div>
+              <div><strong>Blue-team policy</strong><small>Proposed controller</small></div>
+            </div>
+            <p class="small-note">CybORG’s DroneSwarm scenario defines blue, red, and green agents. The project would replace or wrap a selected blue agent with a learned policy; the exact setup is a feasibility decision.</p>
+          </section>
+
+          <section class="panel side-card">
+            <h2>Decision loop</h2>
+            <ol class="flow">
+              <li><span class="step">1</span>Receive the blue agent’s observation</li>
+              <li><span class="step">2</span>Choose an available defensive action</li>
+              <li><span class="step">3</span>CybORG advances the simulation</li>
+              <li><span class="step">4</span>Use reward and outcome for learning</li>
+            </ol>
+          </section>
+
+          <section class="panel side-card">
+            <h2>Example action types</h2>
+            <div class="actions" aria-label="Defensive actions in the example scenario">
+              <span class="action">Retake control</span>
+              <span class="action">Remove sessions</span>
+              <span class="action">Block traffic</span>
+              <span class="action">Allow traffic</span>
+              <span class="action">Wait</span>
+            </div>
+            <p class="small-note">These are source-scenario action classes. Actual legal actions and parameters depend on CybORG’s current observation.</p>
+          </section>
+        </aside>
+      </div>
+
+      <footer class="footer">Based on CybORG’s <code>DroneSwarmScenarioGenerator</code> source, whose default configuration sets <code>num_drones=18</code>. This preview is a project explainer—not an operational dashboard, a live network view, or evidence that an agent has been trained. See <a href="https://github.com/cage-challenge/CybORG">CybORG on GitHub</a>.</footer>
+    </main>
+  </body>
+</html>

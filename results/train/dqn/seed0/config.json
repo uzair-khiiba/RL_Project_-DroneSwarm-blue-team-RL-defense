@@ -1,0 +1,26 @@
+{
+  "algo": "dqn",
+  "seed": 0,
+  "iters": 80,
+  "episodes_per_iter": 4,
+  "gamma": 0.99,
+  "lr": 0.0003,
+  "batch": 256,
+  "updates_per_iter": 600,
+  "buffer": 300000,
+  "tau": 0.005,
+  "eps_start": 1.0,
+  "eps_end": 0.05,
+  "eps_decay_iters": 60,
+  "hidden": [
+    256,
+    256
+  ],
+  "macro": true,
+  "shaping": 0.0,
+  "credit": [
+    2.0,
+    1.0
+  ],
+  "scenario": null
+}

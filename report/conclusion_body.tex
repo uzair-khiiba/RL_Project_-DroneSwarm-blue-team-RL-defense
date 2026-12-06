@@ -1,0 +1,29 @@
+We applied the course's methods, from $k$-armed bandits to PPO, to decentralised cyber defence of an
+18-drone swarm in CybORG. Three lessons stand out.
+(1) \emph{The structure of the credit problem decides which methods work.} A defender's action costs
+bandwidth immediately, while its benefit is delayed and shared by 18 agents. Methods that use whole
+returns (MC) or a model (DP) reach rule-level play on a 24-state abstraction. One-step TD methods
+(SARSA, DQN) degrade, and policy gradients from scratch learn too slowly at a per-agent signal-to-noise
+ratio below 0.03.
+(2) \emph{RL is most useful as an improver, not a discoverer, here.} Warm-starting PPO from a cloned rule
+and fine-tuning it beat the starting point on every seed ($p\ftP$) and beat the best rule
+on all three seeds, with a learned, interpretable change: hold back recaptures that waste bandwidth.
+(3) \emph{Not every textbook design choice helps.} A centralised critic, which we expected to matter
+most, made no measurable difference after warm-starting, and difference-reward credit had only a small
+effect.
+
+\textbf{Limitations.} One environment configuration was used for training. The ablations use one seed
+each. The improvement over the rule is consistent across seeds but only borderline significant at 30
+evaluation missions. The macro-actions fix the targeting heuristic, so the agent decides \emph{when} to
+act but not \emph{whom} to target.
+
+\textbf{Future work.} (i) Learn the target with the factored head on top of a warm start. (ii) Give agents
+memory (a recurrent policy), because whether a recapture just failed matters for several steps. (iii) Use
+the swarm's communication channel, which CybORG supports but we left unused. (iv) Train against a
+distribution of attack rates to improve robustness. (v) Run more seeds and longer fine-tuning to settle
+the centralised-critic question.
+
+\textbf{Reproducibility.} All code, configurations, seeds, logs and the scripts that generate every
+number, table and figure in this report are in the accompanying repository
+(\texttt{scripts/run\_all.sh} $\rightarrow$ \texttt{post\_train.sh}). The demo material is also there: a
+live pygame viewer, Blender 3D replays and a web dashboard that replays the recorded missions.

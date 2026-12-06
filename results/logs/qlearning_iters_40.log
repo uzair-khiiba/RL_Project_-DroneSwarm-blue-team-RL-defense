@@ -1,0 +1,43 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[qlearning s0] wall_s=12.4 iter=0 episodes=4 eps=0.5 ret_mean=-4.69e+03 ret_std=747 delivery=0.479 lost=0 mean_blue=14.8 mean_abs_td=0.414
+[qlearning s0] wall_s=24.1 iter=1 episodes=8 eps=0.489 ret_mean=-4.2e+03 ret_std=949 delivery=0.534 lost=0 mean_blue=15.8 mean_abs_td=0.259
+[qlearning s0] wall_s=35.5 iter=2 episodes=12 eps=0.477 ret_mean=-4.69e+03 ret_std=1.22e+03 delivery=0.479 lost=0 mean_blue=15 mean_abs_td=0.25
+[qlearning s0] wall_s=46.3 iter=3 episodes=16 eps=0.466 ret_mean=-6.11e+03 ret_std=666 delivery=0.321 lost=0.25 mean_blue=11.6 mean_abs_td=0.287
+[qlearning s0] wall_s=56.9 iter=4 episodes=20 eps=0.455 ret_mean=-6.38e+03 ret_std=1.41e+03 delivery=0.291 lost=0.25 mean_blue=12 mean_abs_td=0.285
+[qlearning s0] wall_s=66.9 iter=5 episodes=24 eps=0.444 ret_mean=-6.1e+03 ret_std=378 delivery=0.322 lost=0.5 mean_blue=12.7 mean_abs_td=0.281
+[qlearning s0] wall_s=77 iter=6 episodes=28 eps=0.432 ret_mean=-6.66e+03 ret_std=664 delivery=0.26 lost=0 mean_blue=10.7 mean_abs_td=0.307
+[qlearning s0] wall_s=87.7 iter=7 episodes=32 eps=0.421 ret_mean=-6.65e+03 ret_std=502 delivery=0.261 lost=0 mean_blue=11.8 mean_abs_td=0.261
+[qlearning s0] wall_s=97.5 iter=8 episodes=36 eps=0.41 ret_mean=-6.83e+03 ret_std=743 delivery=0.241 lost=0 mean_blue=9.78 mean_abs_td=0.29
+[qlearning s0] wall_s=108 iter=9 episodes=40 eps=0.399 ret_mean=-5.89e+03 ret_std=846 delivery=0.346 lost=0 mean_blue=12.4 mean_abs_td=0.241
+[qlearning s0] wall_s=118 iter=10 episodes=44 eps=0.388 ret_mean=-6.96e+03 ret_std=213 delivery=0.227 lost=0.25 mean_blue=9.96 mean_abs_td=0.276
+[qlearning s0] wall_s=130 iter=11 episodes=48 eps=0.376 ret_mean=-5.04e+03 ret_std=1.66e+03 delivery=0.44 lost=0 mean_blue=14.1 mean_abs_td=0.329
+[qlearning s0] wall_s=138 iter=12 episodes=52 eps=0.365 ret_mean=-8.05e+03 ret_std=54.4 delivery=0.106 lost=0.5 mean_blue=8.54 mean_abs_td=0.325
+[qlearning s0] wall_s=149 iter=13 episodes=56 eps=0.354 ret_mean=-5.87e+03 ret_std=1.31e+03 delivery=0.348 lost=0 mean_blue=13 mean_abs_td=0.301
+[qlearning s0] wall_s=160 iter=14 episodes=60 eps=0.343 ret_mean=-4.12e+03 ret_std=927 delivery=0.542 lost=0 mean_blue=15.3 mean_abs_td=0.271
+[qlearning s0] wall_s=172 iter=15 episodes=64 eps=0.331 ret_mean=-3.41e+03 ret_std=1.11e+03 delivery=0.621 lost=0 mean_blue=15.9 mean_abs_td=0.258
+[qlearning s0] wall_s=183 iter=16 episodes=68 eps=0.32 ret_mean=-7.43e+03 ret_std=440 delivery=0.174 lost=0 mean_blue=9.72 mean_abs_td=0.314
+[qlearning s0] wall_s=193 iter=17 episodes=72 eps=0.309 ret_mean=-6.18e+03 ret_std=1.59e+03 delivery=0.314 lost=0 mean_blue=10.1 mean_abs_td=0.272
+[qlearning s0] wall_s=202 iter=18 episodes=76 eps=0.297 ret_mean=-8.25e+03 ret_std=200 delivery=0.0829 lost=0.25 mean_blue=7.28 mean_abs_td=0.275
+[qlearning s0] wall_s=212 iter=19 episodes=80 eps=0.286 ret_mean=-7.04e+03 ret_std=907 delivery=0.218 lost=0 mean_blue=9.14 mean_abs_td=0.266
+[qlearning s0] wall_s=222 iter=20 episodes=84 eps=0.275 ret_mean=-7.45e+03 ret_std=653 delivery=0.173 lost=0 mean_blue=11.4 mean_abs_td=0.207
+[qlearning s0] wall_s=234 iter=21 episodes=88 eps=0.264 ret_mean=-3.59e+03 ret_std=951 delivery=0.602 lost=0 mean_blue=16.2 mean_abs_td=0.284
+[qlearning s0] wall_s=245 iter=22 episodes=92 eps=0.252 ret_mean=-7.42e+03 ret_std=331 delivery=0.175 lost=0 mean_blue=10.2 mean_abs_td=0.189
+[qlearning s0] wall_s=253 iter=23 episodes=96 eps=0.241 ret_mean=-7.13e+03 ret_std=1.09e+03 delivery=0.208 lost=0.25 mean_blue=8.81 mean_abs_td=0.291
+[qlearning s0] wall_s=264 iter=24 episodes=100 eps=0.23 ret_mean=-6.59e+03 ret_std=1.02e+03 delivery=0.268 lost=0 mean_blue=10.7 mean_abs_td=0.245
+[qlearning s0] wall_s=275 iter=25 episodes=104 eps=0.219 ret_mean=-3.54e+03 ret_std=908 delivery=0.606 lost=0 mean_blue=15.2 mean_abs_td=0.298
+[qlearning s0] wall_s=286 iter=26 episodes=108 eps=0.207 ret_mean=-5.59e+03 ret_std=597 delivery=0.379 lost=0 mean_blue=12.7 mean_abs_td=0.254
+[qlearning s0] wall_s=296 iter=27 episodes=112 eps=0.196 ret_mean=-6.58e+03 ret_std=899 delivery=0.269 lost=0 mean_blue=10.5 mean_abs_td=0.275
+[qlearning s0] wall_s=306 iter=28 episodes=116 eps=0.185 ret_mean=-6.76e+03 ret_std=331 delivery=0.249 lost=0.5 mean_blue=11 mean_abs_td=0.274
+[qlearning s0] wall_s=317 iter=29 episodes=120 eps=0.174 ret_mean=-6.02e+03 ret_std=1.14e+03 delivery=0.332 lost=0 mean_blue=13 mean_abs_td=0.238
+[qlearning s0] wall_s=326 iter=30 episodes=124 eps=0.162 ret_mean=-6.81e+03 ret_std=531 delivery=0.243 lost=0.25 mean_blue=11.5 mean_abs_td=0.27
+[qlearning s0] wall_s=334 iter=31 episodes=128 eps=0.151 ret_mean=-7.86e+03 ret_std=115 delivery=0.127 lost=1 mean_blue=9.5 mean_abs_td=0.227
+[qlearning s0] wall_s=345 iter=32 episodes=132 eps=0.14 ret_mean=-8.07e+03 ret_std=483 delivery=0.104 lost=0 mean_blue=8.83 mean_abs_td=0.174
+[qlearning s0] wall_s=357 iter=33 episodes=136 eps=0.129 ret_mean=-3.23e+03 ret_std=723 delivery=0.641 lost=0 mean_blue=16.5 mean_abs_td=0.258
+[qlearning s0] wall_s=368 iter=34 episodes=140 eps=0.117 ret_mean=-5.76e+03 ret_std=430 delivery=0.36 lost=0 mean_blue=13.2 mean_abs_td=0.23
+[qlearning s0] wall_s=379 iter=35 episodes=144 eps=0.106 ret_mean=-5.34e+03 ret_std=647 delivery=0.406 lost=0 mean_blue=13.6 mean_abs_td=0.198
+[qlearning s0] wall_s=387 iter=36 episodes=148 eps=0.095 ret_mean=-8.15e+03 ret_std=352 delivery=0.0942 lost=0.5 mean_blue=9.32 mean_abs_td=0.192
+[qlearning s0] wall_s=396 iter=37 episodes=152 eps=0.0837 ret_mean=-7.8e+03 ret_std=810 delivery=0.133 lost=0 mean_blue=6.91 mean_abs_td=0.215
+[qlearning s0] wall_s=406 iter=38 episodes=156 eps=0.0725 ret_mean=-7.43e+03 ret_std=330 delivery=0.174 lost=0.25 mean_blue=9.2 mean_abs_td=0.225
+[qlearning s0] wall_s=417 iter=39 episodes=160 eps=0.0613 ret_mean=-3.66e+03 ret_std=1.23e+03 delivery=0.594 lost=0 mean_blue=15.8 mean_abs_td=0.258

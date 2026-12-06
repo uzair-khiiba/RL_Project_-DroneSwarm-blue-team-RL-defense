@@ -1,0 +1,14 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+arm sleep         mean delivery 0.063 ± 0.031
+arm random        mean delivery 0.058 ± 0.018
+arm remove        mean delivery 0.173 ± 0.066
+arm react_block   mean delivery 0.069 ± 0.020
+arm react_retake  mean delivery 0.590 ± 0.145
+arm patrol        mean delivery 0.278 ± 0.071
+eps_greedy (ε=0.1)         final %opt 0.91  avg reward 0.550
+eps_greedy (ε=0.01)        final %opt 0.47  avg reward 0.383
+optimistic (Q0=1, α=0.1)   final %opt 0.99  avg reward 0.586
+UCB (c=0.2)                final %opt 1.00  avg reward 0.588
+gradient (α=0.1)           final %opt 0.79  avg reward 0.497

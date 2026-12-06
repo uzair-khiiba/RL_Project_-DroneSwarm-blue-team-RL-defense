@@ -1,0 +1,5 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[ppo_tuneL s0] wall_s=48.4 iter=0 episodes=4 samples=20001 ret_mean=-8.59e+03 ret_std=68.2 delivery=0.0459 lost=0.25 mean_blue=10.1 pi_loss=-0.0225 v_loss=2.67 entropy=4.01 clipfrac=0.153 approx_kl=0.00884
+[ppo_tuneL s0] wall_s=92.3 iter=1 episodes=8 samples=21373 ret_mean=-8.32e+03 ret_std=215 delivery=0.0756 lost=0 mean_blue=10.7 pi_loss=-0.0153 v_loss=3.33 entropy=4 clipfrac=0.124 approx_kl=0.00778

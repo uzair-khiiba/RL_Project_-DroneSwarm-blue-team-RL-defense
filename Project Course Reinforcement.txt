@@ -1,0 +1,121 @@
+Project
+Course: Reinforcement Learning (CSE 482)
+Instructor: Syed Ali Raza
+Institute of Business Administration Karachi
+Fall 2026
+Applying Reinforcement Learning to Real-World Problems
+Group assignment: Maximum four students per group.
+Project Overview:
+The objective of this project is to design, implement, train, and evaluate a Reinforcement Learning (RL)
+agent that solves a challenging problem inspired by a real-world application.
+Reinforcement Learning enables an agent to learn a policy for making sequential decisions through
+interaction with an environment. It is particularly useful for problems in which actions influence future
+states, decisions involve trade-offs, and the best course of action may not be immediately obvious.
+In this project, students will identify a meaningful real-world problem, formulate it as an RL task, develop
+or adapt a suitable environment, and train an agent to solve it. Students should demonstrate that their
+trained agent can accomplish a meaningful objective and evaluate its performance through systematic
+experiments.
+The project is application-oriented. Students are expected to build a functional system and demonstrate
+its capabilities rather than merely reproduce a published research paper. Relevant research papers may
+be used for inspiration, algorithm selection, environment design, implementation guidance, and
+comparison with existing approaches.
+Project Theme Selection:
+Each group must select a problem from one of the following themes:
+Theme A: RL Agents for Computer Applications
+Develop an RL agent that performs meaningful, multi-step tasks in desktop or browser-based applications.
+Possible application areas include document editing, presentation design, email management, web
+browsing, and workflows involving multiple applications.
+Theme B: RL Agents for Android Applications
+Develop an RL agent that performs multi-step tasks using Android applications. Possible application areas
+include calendar management, reminders, mobile settings, information organization, and coordinated
+tasks across applications.Theme C: RL for Edge Computing and Resource-Constrained Systems
+Develop RL policies for decision-making under computational, energy, communication, or memory
+constraints. Possible applications include computation offloading, energy-aware scheduling, task
+allocation, bandwidth management, and edge caching.
+Theme D: Environment Design for Challenging RL Problems
+Design and implement a simulator for a challenging real-world decision-making problem, for which a
+simulator or environment does not already exist, and use it to train and evaluate an RL agent. Possible
+domains include dynamic logistics, emergency response, traffic management, disaster evacuation, and
+resource allocation.
+These themes define broad application areas rather than specific project problems. Each group must
+identify a concrete problem within its chosen theme and justify why RL is an appropriate approach.
+Students may propose an alternative application area, subject to my approval.
+Problem Identification and Justification:
+Each group must identify a problem that is meaningful, sufficiently complex, and suitable for sequential
+decision-making.
+The problem should be inspired by a genuine application or operational challenge. Students may explore
+relevant research papers, existing RL applications, benchmarks, simulators, or open-source projects to
+understand how similar problems have been approached.
+The project proposal must explain:
+•The real-world problem and its practical significance.
+•The limitations of existing approaches or the challenge that makes the problem interesting.
+•Why the problem is suitable for Reinforcement Learning rather than simply applying a fixed rule
+or a conventional supervised-learning model.
+•The specific objective the trained agent is expected to achieve.
+Students are responsible for proposing their own project ideas
+
+RL Problem Formulation and Environment:
+Each group must formulate its problem as an RL task. The formulation should specify:
+•State or observation space: What information is available to the agent when making decisions?
+•Action space: What decisions or actions can the agent take?•Reward function: How is progress toward the objective measured, and what trade-offs must the
+agent manage?
+•Environment dynamics: How does the environment respond to the agent's actions?
+•Episode termination: Under what conditions does an episode end?
+•Performance measures: How will the success of the trained agent be evaluated?
+Groups may use an existing simulator or benchmark, modify an available environment, or implement their
+own environment. They must explain the design choices and ensure that the environment provides
+meaningful feedback for learning.
+For projects involving computer or mobile applications, students may use an emulator, sandboxed
+application, browser-based benchmark, or other reproducible environment. They should avoid
+unnecessary dependence on paid services or proprietary infrastructure.
+RL Agent Implementation and Training:
+Each group must implement and train at least one RL agent using a suitable algorithm, such as Q-learning,
+DQN, PPO, or another justified method.
+Students may use established RL libraries and adapt publicly available implementations. However, they
+must understand the algorithm, explain its application to their problem, and be able to demonstrate and
+justify the implementation.
+The project must include:
+•A working environment and agent.
+•A description of the chosen RL algorithm and its important implementation details.
+•A training procedure with appropriate logging of rewards and relevant performance measures.
+•A demonstration of the trained policy performing the intended task.
+•Evidence that the policy has learned useful behaviour rather than merely executing a fixed
+sequence of actions.
+Using an existing agent without a meaningful RL training or policy-learning component does not satisfy
+this requirement.
+Experimental Evaluation:
+Students must evaluate the trained agent through systematic experiments. The evaluation should
+establish whether the agent has learned to solve the selected problem and identify the conditions under
+which it succeeds or fails.
+Depending on the project, experiments may include:
+Comparing the trained agent with a random, rule-based, or other suitable baseline.
+•Measuring task-completion rate, cumulative reward, execution time, resource consumption, or
+other application-specific metrics.
+•Evaluating performance across different initial conditions, task variations, or levels of difficulty.
+•Investigating the effects of changing important hyperparameters or reward-function
+components.
+•Comparing two RL algorithms or two meaningful design alternatives.
+•Testing the robustness of the learned policy under previously unseen conditions.
+Groups must conduct multiple experimental runs where feasible, report relevant variability, and provide
+evidence to support their conclusions. The experiments should be appropriate to the selected problem
+rather than merely reporting a single training reward curve.
+Demonstration and Deliverables:
+Each group must submit:
+A. Technical report
+Submit a report of 5–10 pages, excluding references and appendices, using the format of a technical
+research paper. The report must include:
+1. Introduction and practical motivation.
+2. Problem definition and justification for using RL.
+3. Relevant literature and existing approaches.
+4. RL formulation and environment design.
+5. Agent architecture, algorithm, and implementation details.
+6. Experimental setup, baselines, and evaluation metrics.
+7. Results, analysis, limitations, and failure cases.
+8. Conclusion and possible future improvements.
+B. Source code
+Submit the complete source code needed to reproduce the main experiments, including environment
+implementation or configuration, agent training, evaluation, and instructions for running the project.
+Upload to a drive if the files are too large and share the link. In that case, the last modified date should
+respect the project deadline. It is your responsibility to make the last modified date visible.
+C. DemonstrationProvide a demonstration showing the trained agent solving representative tasks in the selected
+environment. The demonstration may be conducted live (during presentation) or submitted as a recorded

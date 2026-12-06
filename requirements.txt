@@ -1,0 +1,15 @@
+docutils==0.23
+gym==0.23.1
+matplotlib==3.10.9
+networkx==3.4.2
+numpy==1.23.5
+pandas==2.3.3
+paramiko==5.1.0
+pettingzoo==1.22.3
+pillow==12.3.0
+prettytable==3.18.0
+pygame==2.6.1
+pytest==9.2.0
+pyyaml==6.0.3
+seaborn==0.13.2
+torch==2.14.1+cpu

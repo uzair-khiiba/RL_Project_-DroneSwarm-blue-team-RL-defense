@@ -1,0 +1,31 @@
+=== 13:23 start bandit
+=== 13:33 end   bandit
+=== 13:33 start ppo --macro --bc react_retake --lr 3e-4 --ent-coef 0.01 --suffix _bc --seed 0 --iters 80
+=== 13:53 end   ppo --macro --bc react_retake --lr 3e-4 --ent-coef 0.01 --suffix _bc --seed 0 --iters 80
+=== 13:53 start dqn --seed 0 --iters 80
+=== 14:12 end   dqn --seed 0 --iters 80
+=== 14:12 start reinforce --macro --seed 0 --iters 60
+=== 14:19 end   reinforce --macro --seed 0 --iters 60
+=== 14:19 start dp --iters 40
+=== 14:27 end   dp --iters 40
+=== 14:27 start mc --iters 40
+=== 14:34 end   mc --iters 40
+=== 14:34 start sarsa --iters 40
+=== 14:41 end   sarsa --iters 40
+=== 14:41 start qlearning --iters 40
+=== 14:48 end   qlearning --iters 40
+=== 14:48 start ppo --macro --bc react_retake --lr 3e-4 --ent-coef 0.01 --suffix _bc --seed 1 --iters 80
+=== 15:11 end   ppo --macro --bc react_retake --lr 3e-4 --ent-coef 0.01 --suffix _bc --seed 1 --iters 80
+=== 15:11 start ppo --macro --bc react_retake --lr 3e-4 --ent-coef 0.01 --suffix _bc --seed 2 --iters 80
+=== 15:31 end   ppo --macro --bc react_retake --lr 3e-4 --ent-coef 0.01 --suffix _bc --seed 2 --iters 80
+=== 15:31 start ppo --macro --seed 0 --iters 60
+=== 15:47 end   ppo --macro --seed 0 --iters 60
+=== 15:47 start ppo --macro --bc react_retake --lr 3e-4 --ent-coef 0.01 --credit 0 0 --suffix _bc_nocredit --seed 0 --iters 60
+=== 16:07 end   ppo --macro --bc react_retake --lr 3e-4 --ent-coef 0.01 --credit 0 0 --suffix _bc_nocredit --seed 0 --iters 60
+=== 16:07 start ppo --seed 0 --iters 60
+=== 16:21 end   ppo --seed 0 --iters 60
+=== 16:21 start ppo --macro --bc react_retake --lr 3e-4 --ent-coef 0.01 --local-critic --suffix _bc_local --seed 0 --iters 60
+=== 16:41 end   ppo --macro --bc react_retake --lr 3e-4 --ent-coef 0.01 --local-critic --suffix _bc_local --seed 0 --iters 60
+=== 16:41 ALL DONE
+=== 16:57 start reinforce lr1e-4
+=== 17:08 end reinforce lr1e-4 / EXTRA DONE

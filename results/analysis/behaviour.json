@@ -1,0 +1,140 @@
+{
+ "react_retake": {
+  "conditional": {
+   "own drone infected": {
+    "RemoveOtherSessions": 1.0
+   },
+   "malicious traffic seen": {
+    "RetakeControl": 1.0
+   },
+   "all quiet": {
+    "RemoveOtherSessions": 1.0
+   }
+  },
+  "n": {
+   "own drone infected": 204,
+   "malicious traffic seen": 8983,
+   "all quiet": 56168
+  },
+  "retake_target_is_flagged": 1.0,
+  "retake_target_chance": 0.07117365481202306,
+  "n_retake": 8983,
+  "mean_return": -3403.125
+ },
+ "bc/seed0": {
+  "conditional": {
+   "own drone infected": {
+    "RemoveOtherSessions": 1.0
+   },
+   "malicious traffic seen": {
+    "RetakeControl": 0.9183420676512625,
+    "RemoveOtherSessions": 0.08127679847546451,
+    "BlockTraffic": 0.00019056693663649358,
+    "Sleep": 0.00019056693663649358
+   },
+   "all quiet": {
+    "RemoveOtherSessions": 0.9449670313613034,
+    "RetakeControl": 0.05501470346490347,
+    "Sleep": 1.8265173793128643e-05
+   }
+  },
+  "n": {
+   "own drone infected": 222,
+   "malicious traffic seen": 10495,
+   "all quiet": 54749
+  },
+  "retake_target_is_flagged": 0.761897233201581,
+  "retake_target_chance": 0.058707277377343846,
+  "n_retake": 12650,
+  "mean_return": -3987.125
+ },
+ "ppo_macro_bc/seed1": {
+  "conditional": {
+   "own drone infected": {
+    "RemoveOtherSessions": 0.9,
+    "RetakeControl": 0.09047619047619047,
+    "Sleep": 0.009523809523809525
+   },
+   "malicious traffic seen": {
+    "RetakeControl": 0.703715398379118,
+    "Sleep": 0.1259867382380802,
+    "BlockTraffic": 0.001999789495842543,
+    "RemoveOtherSessions": 0.15061572466056206,
+    "AllowTraffic": 0.01768234922639722
+   },
+   "all quiet": {
+    "RemoveOtherSessions": 0.9137673280782821,
+    "Sleep": 0.007899565099211742,
+    "RetakeControl": 0.07750067953248166,
+    "AllowTraffic": 0.0008324272900244632
+   }
+  },
+  "n": {
+   "own drone infected": 210,
+   "malicious traffic seen": 9501,
+   "all quiet": 58864
+  },
+  "retake_target_is_flagged": 0.5950119818940268,
+  "retake_target_chance": 0.03731877058980348,
+  "n_retake": 11267,
+  "mean_return": -2329.0
+ },
+ "dp/seed0": {
+  "conditional": {
+   "own drone infected": {
+    "RemoveOtherSessions": 0.9047619047619048,
+    "RetakeControl": 0.09523809523809523
+   },
+   "malicious traffic seen": {
+    "RetakeControl": 0.9925952466260599,
+    "AllowTraffic": 0.007404753373940046
+   },
+   "all quiet": {
+    "Sleep": 0.5281000854214123,
+    "RemoveOtherSessions": 0.466561076309795,
+    "RetakeControl": 0.004075313211845103,
+    "AllowTraffic": 0.0012635250569476082
+   }
+  },
+  "n": {
+   "own drone infected": 210,
+   "malicious traffic seen": 8373,
+   "all quiet": 56192
+  },
+  "retake_target_is_flagged": 0.9732476635514019,
+  "retake_target_chance": 0.06258933479934133,
+  "n_retake": 8560,
+  "mean_return": -3120.375
+ },
+ "dqn/seed0": {
+  "conditional": {
+   "own drone infected": {
+    "Sleep": 0.48201438848920863,
+    "RemoveOtherSessions": 0.4892086330935252,
+    "RetakeControl": 0.02877697841726619
+   },
+   "malicious traffic seen": {
+    "Sleep": 0.18365061590145576,
+    "RemoveOtherSessions": 0.5561437442736434,
+    "RetakeControl": 0.2447317520105874,
+    "AllowTraffic": 0.0057009060368522855,
+    "BlockTraffic": 0.00977298177746106
+   },
+   "all quiet": {
+    "Sleep": 0.2692580662772288,
+    "RemoveOtherSessions": 0.5233935688158541,
+    "RetakeControl": 0.20366326363487472,
+    "AllowTraffic": 0.003685101272042365
+   }
+  },
+  "n": {
+   "own drone infected": 278,
+   "malicious traffic seen": 9823,
+   "all quiet": 36634
+  },
+  "retake_target_is_flagged": 0.24410007090043553,
+  "retake_target_chance": 0.017814479179700568,
+  "n_retake": 9873,
+  "mean_return": -7074.5
+ }
+}

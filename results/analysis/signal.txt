@@ -1,0 +1,10 @@
+
+== beta=0.0  (20-step discounted return after the action; mean ± s.e.)
+infected  Sleep:-4.008±0.410(n=51)  Remove:-5.278±0.401(n=42)  RetakeSuspect:-4.769±0.439(n=41)  BlockSuspect:-3.397±0.406(n=39)  AllowAll:-4.442±0.434(n=47)
+suspect   Sleep:-5.047±0.068(n=2251)  Remove:-5.081±0.067(n=2264)  RetakeSuspect:-5.032±0.066(n=2276)  BlockSuspect:-5.092±0.067(n=2267)  AllowAll:-5.007±0.067(n=2241)
+quiet     Sleep:-4.355±0.027(n=10620)  Remove:-4.396±0.028(n=10362)  RetakeSuspect:-4.389±0.027(n=10538)  BlockSuspect:-4.369±0.028(n=10327)  AllowAll:-4.437±0.028(n=10476)
+
+== beta=credit  (20-step discounted return after the action; mean ± s.e.)
+infected  Sleep:-3.961±0.403(n=51)  Remove:-4.992±0.401(n=42)  RetakeSuspect:-4.541±0.444(n=41)  BlockSuspect:-3.360±0.408(n=39)  AllowAll:-4.377±0.426(n=47)
+suspect   Sleep:-4.932±0.067(n=2251)  Remove:-4.964±0.066(n=2264)  RetakeSuspect:-4.855±0.066(n=2276)  BlockSuspect:-4.975±0.066(n=2267)  AllowAll:-4.906±0.067(n=2241)
+quiet     Sleep:-4.283±0.027(n=10620)  Remove:-4.314±0.028(n=10362)  RetakeSuspect:-4.288±0.027(n=10538)  BlockSuspect:-4.290±0.027(n=10327)  AllowAll:-4.364±0.028(n=10476)

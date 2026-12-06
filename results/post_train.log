@@ -1,0 +1,251 @@
+=== 17:08 eval default (all policies, 30 unseen missions)
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+default            sleep/-                n= 30 return=   -8300
+default            random/-               n= 30 return=   -8457
+default            remove/-               n= 30 return=   -7330
+default            react_block/-          n= 30 return=   -8321
+default            react_retake/-         n= 30 return=   -3346
+default            patrol/-               n= 30 return=   -6581
+default            bc/seed0               n= 30 return=   -3833
+default            bc/seed1               n= 30 return=   -3586
+default            bc/seed2               n= 30 return=   -3302
+default            ppo_macro_bc/seed0     n= 30 return=   -2854
+default            ppo_macro_bc/seed1     n= 30 return=   -3224
+default            ppo_macro_bc/seed2     n= 30 return=   -2790
+default            dp/seed0               n= 30 return=   -3608
+default            mc/seed0               n= 30 return=   -3360
+default            sarsa/seed0            n= 30 return=   -4527
+default            qlearning/seed0        n= 30 return=   -3686
+default            dqn/seed0              n= 30 return=   -7231
+default            reinforce_macro/seed0  n= 30 return=   -8300
+default            reinforce_macro_lr1e4/seed0 n= 30 return=   -5187
+default            ppo_macro/seed0        n= 30 return=   -4850
+default            ppo/seed0              n= 30 return=   -8089
+default            ppo_macro_bc_nocredit/seed0 n= 30 return=   -3027
+default            ppo_macro_bc_local/seed0 n= 30 return=   -2803
+saved /home/uzair/Semester-7/RL/Project/results/eval/episodes.csv
+=== 17:36 eval robustness (key policies, 4 unseen variations x 16 missions)
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+attack_x2          sleep/-                n= 16 return=   -8691
+attack_x2          remove/-               n= 16 return=   -8405
+attack_x2          react_retake/-         n= 16 return=   -5590
+attack_x2          patrol/-               n= 16 return=   -7440
+attack_x2          bc/seed0               n= 16 return=   -5003
+attack_x2          bc/seed1               n= 16 return=   -4865
+attack_x2          bc/seed2               n= 16 return=   -5248
+attack_x2          ppo_macro_bc/seed0     n= 16 return=   -4674
+attack_x2          ppo_macro_bc/seed1     n= 16 return=   -4633
+attack_x2          ppo_macro_bc/seed2     n= 16 return=   -4796
+attack_x2          dp/seed0               n= 16 return=   -5449
+attack_x2          mc/seed0               n= 16 return=   -5458
+attack_x2          sarsa/seed0            n= 16 return=   -6280
+attack_x2          dqn/seed0              n= 16 return=   -8243
+attack_x2          ppo_macro/seed0        n= 16 return=   -6210
+attack_low         sleep/-                n= 16 return=   -7456
+attack_low         remove/-               n= 16 return=   -5680
+attack_low         react_retake/-         n= 16 return=   -1826
+attack_low         patrol/-               n= 16 return=   -4998
+attack_low         bc/seed0               n= 16 return=   -1874
+attack_low         bc/seed1               n= 16 return=   -2394
+attack_low         bc/seed2               n= 16 return=   -1621
+attack_low         ppo_macro_bc/seed0     n= 16 return=   -2068
+attack_low         ppo_macro_bc/seed1     n= 16 return=   -1438
+attack_low         ppo_macro_bc/seed2     n= 16 return=   -1631
+attack_low         dp/seed0               n= 16 return=   -1940
+attack_low         mc/seed0               n= 16 return=   -1928
+attack_low         sarsa/seed0            n= 16 return=   -2425
+attack_low         dqn/seed0              n= 16 return=   -4850
+attack_low         ppo_macro/seed0        n= 16 return=   -3242
+initial_infection  sleep/-                n= 16 return=   -8848
+initial_infection  remove/-               n= 16 return=   -8253
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/multiprocessing/pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+  File "/usr/lib/python3.10/multiprocessing/pool.py", line 48, in mapstar
+    return list(map(*args))
+  File "/home/uzair/Semester-7/RL/Project/src/cyborg_rl/rollout.py", line 164, in _run
+    return run_episode(policy, seed, scenario, collect=collect)
+  File "/home/uzair/Semester-7/RL/Project/src/cyborg_rl/rollout.py", line 103, in run_episode
+    next_obs, rew, dones, _ = env.step(acts)
+  File "/home/uzair/Semester-7/RL/Project/src/cyborg_rl/env_utils.py", line 79, in step
+    actions_dict = {agent: self.agent_actions[agent][act] for agent, act in actions.items()}
+  File "/home/uzair/Semester-7/RL/Project/src/cyborg_rl/env_utils.py", line 79, in <dictcomp>
+    actions_dict = {agent: self.agent_actions[agent][act] for agent, act in actions.items()}
+KeyError: 'blue_agent_0'
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/uzair/Semester-7/RL/Project/scripts/evaluate.py", line 93, in <module>
+    main()
+  File "/home/uzair/Semester-7/RL/Project/scripts/evaluate.py", line 81, in main
+    res = run_many(make(), todo, skw)
+  File "/home/uzair/Semester-7/RL/Project/src/cyborg_rl/rollout.py", line 180, in run_many
+    out = pool(n_workers).map(_run, [(policy, s, scenario, collect) for s in seeds])
+  File "/usr/lib/python3.10/multiprocessing/pool.py", line 367, in map
+    return self._map_async(func, iterable, mapstar, chunksize).get()
+  File "/usr/lib/python3.10/multiprocessing/pool.py", line 774, in get
+    raise self._value
+KeyError: 'blue_agent_0'
+=== 17:55 behaviour analysis
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+react_retake       return=   -3403  retake->flagged 1.00 (chance 0.07)
+   own drone infected       n=   204  RemoveOtherSessions=1.00
+   malicious traffic seen   n=  8983  RetakeControl=1.00
+   all quiet                n= 56168  RemoveOtherSessions=1.00
+bc/seed0           return=   -3987  retake->flagged 0.76 (chance 0.06)
+   own drone infected       n=   222  RemoveOtherSessions=1.00
+   malicious traffic seen   n= 10495  RetakeControl=0.92  RemoveOtherSessions=0.08  BlockTraffic=0.00
+   all quiet                n= 54749  RemoveOtherSessions=0.94  RetakeControl=0.06  Sleep=0.00
+ppo_macro_bc/seed1 return=   -2329  retake->flagged 0.60 (chance 0.04)
+   own drone infected       n=   210  RemoveOtherSessions=0.90  RetakeControl=0.09  Sleep=0.01
+   malicious traffic seen   n=  9501  RetakeControl=0.70  RemoveOtherSessions=0.15  Sleep=0.13
+   all quiet                n= 58864  RemoveOtherSessions=0.91  RetakeControl=0.08  Sleep=0.01
+dp/seed0           return=   -3120  retake->flagged 0.97 (chance 0.06)
+   own drone infected       n=   210  RemoveOtherSessions=0.90  RetakeControl=0.10
+   malicious traffic seen   n=  8373  RetakeControl=0.99  AllowTraffic=0.01
+   all quiet                n= 56192  Sleep=0.53  RemoveOtherSessions=0.47  RetakeControl=0.00
+dqn/seed0          return=   -7074  retake->flagged 0.24 (chance 0.02)
+   own drone infected       n=   278  RemoveOtherSessions=0.49  Sleep=0.48  RetakeControl=0.03
+   malicious traffic seen   n=  9823  RemoveOtherSessions=0.56  RetakeControl=0.24  Sleep=0.18
+   all quiet                n= 36634  RemoveOtherSessions=0.52  Sleep=0.27  RetakeControl=0.20
+=== 17:58 record traces
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+sleep                seed=10000000 return=-7990 steps=390 -> sleep__default__10000000.json
+react_retake         seed=10000000 return=-6871 steps=500 -> react_retake__default__10000000.json
+dp/seed0             seed=10000000 return=-2785 steps=500 -> dp-seed0__default__10000000.json
+dqn/seed0            seed=10000000 return=-6749 steps=500 -> dqn-seed0__default__10000000.json
+ppo_macro_bc/seed1   seed=10000000 return=-2082 steps=500 -> ppo_macro_bc-seed1__default__10000000.json
+=== 17:58 signal diagnostic
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+=== 17:59 figures + tables + dashboard
+wrote /home/uzair/Semester-7/RL/Project/figures/fig02_bandit.png
+wrote /home/uzair/Semester-7/RL/Project/figures/fig03_learning_curves.png
+wrote /home/uzair/Semester-7/RL/Project/figures/fig10_pg_diagnostics.png
+wrote /home/uzair/Semester-7/RL/Project/figures/fig11_ablations.png
+wrote /home/uzair/Semester-7/RL/Project/figures/fig04_qtables.png
+wrote /home/uzair/Semester-7/RL/Project/figures/fig06_evaluation.png
+wrote /home/uzair/Semester-7/RL/Project/figures/fig07_robustness.png
+wrote /home/uzair/Semester-7/RL/Project/figures/fig09_timelines.png
+wrote /home/uzair/Semester-7/RL/Project/figures/fig08_behaviour.png
+                          ret      sd   n  deliv  blue   red  lost  seeds     ci
+family                                                                          
+sleep                 -8299.9   396.8  30    7.8   6.4  11.6  76.7      1  142.0
+random                -8456.7   174.2  30    6.0  10.0   8.0   6.7      1   62.3
+remove                -7330.0   635.2  30   18.6   9.8   8.2   0.0      1  227.3
+react_block           -8321.3   210.4  30    7.5   9.4   8.6   6.7      1   75.3
+patrol                -6580.6   783.5  30   26.9  11.9   6.1  13.3      1  280.4
+react_retake          -3345.5  1052.6  30   62.8  16.1   1.9   0.0      1  376.7
+dp                    -3607.5   910.9  30   59.9  15.7   2.3   0.0      1  326.0
+mc                    -3359.7  1052.1  30   62.7  16.0   2.0   0.0      1  376.5
+sarsa                 -4526.9  1640.6  30   49.7  13.8   4.2   6.7      1  587.1
+qlearning             -3685.7  1285.7  30   59.0  15.9   2.1   0.0      1  460.1
+dqn                   -7230.9   869.8  30   19.7  10.8   7.2   3.3      1  311.3
+reinforce_macro       -8299.9   396.8  30    7.8   6.4  11.6  76.7      1  142.0
+reinforce_macro_lr1e4 -5187.1  1021.6  30   42.4  13.9   4.1   0.0      1  365.6
+ppo                   -8089.3   228.5  30   10.1  10.3   7.7   3.3      1   81.8
+ppo_macro             -4850.4  1337.5  30   46.1  14.3   3.7   0.0      1  478.6
+bc                    -3573.6  1017.3  90   60.3  16.3   1.7   0.0      3  210.2
+ppo_macro_bc_nocredit -3026.6   718.8  30   66.4  16.5   1.5   0.0      1  257.2
+ppo_macro_bc_local    -2803.3   720.9  30   68.9  16.8   1.2   0.0      1  258.0
+ppo_macro_bc          -2956.1   909.5  90   67.2  16.7   1.3   0.0      3  187.9
+wrote /home/uzair/Semester-7/RL/Project/dashboard/data traces: ['dp/seed0', 'dqn/seed0', 'ppo_macro_bc/seed1', 'react_retake', 'sleep']
+=== 17:59 POST DONE
+=== 17:59 robustness resume
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+initial_infection  react_retake/-         n= 16 return=   -4095
+initial_infection  patrol/-               n= 16 return=   -6713
+initial_infection  bc/seed0               n= 16 return=   -4583
+initial_infection  bc/seed1               n= 16 return=   -3985
+initial_infection  bc/seed2               n= 16 return=   -3402
+initial_infection  ppo_macro_bc/seed0     n= 16 return=   -3195
+initial_infection  ppo_macro_bc/seed1     n= 16 return=   -2786
+initial_infection  ppo_macro_bc/seed2     n= 16 return=   -2961
+initial_infection  dp/seed0               n= 16 return=   -4432
+initial_infection  mc/seed0               n= 16 return=   -3603
+initial_infection  sarsa/seed0            n= 16 return=   -5208
+initial_infection  dqn/seed0              n= 16 return=   -7961
+initial_infection  ppo_macro/seed0        n= 16 return=   -5162
+short_range        sleep/-                n= 16 return=   -8632
+short_range        remove/-               n= 16 return=   -8160
+short_range        react_retake/-         n= 16 return=   -5953
+short_range        patrol/-               n= 16 return=   -7538
+short_range        bc/seed0               n= 16 return=   -5970
+short_range        bc/seed1               n= 16 return=   -5980
+short_range        bc/seed2               n= 16 return=   -6045
+short_range        ppo_macro_bc/seed0     n= 16 return=   -5411
+short_range        ppo_macro_bc/seed1     n= 16 return=   -5240
+short_range        ppo_macro_bc/seed2     n= 16 return=   -5607
+short_range        dp/seed0               n= 16 return=   -5972
+short_range        mc/seed0               n= 16 return=   -5526
+short_range        sarsa/seed0            n= 16 return=   -6579
+short_range        dqn/seed0              n= 16 return=   -7783
+short_range        ppo_macro/seed0        n= 16 return=   -6821
+saved /home/uzair/Semester-7/RL/Project/results/eval/episodes.csv
+=== 18:30 regenerate
+wrote /home/uzair/Semester-7/RL/Project/figures/fig02_bandit.png
+wrote /home/uzair/Semester-7/RL/Project/figures/fig03_learning_curves.png
+wrote /home/uzair/Semester-7/RL/Project/figures/fig10_pg_diagnostics.png
+wrote /home/uzair/Semester-7/RL/Project/figures/fig11_ablations.png
+wrote /home/uzair/Semester-7/RL/Project/figures/fig04_qtables.png
+wrote /home/uzair/Semester-7/RL/Project/figures/fig06_evaluation.png
+wrote /home/uzair/Semester-7/RL/Project/figures/fig07_robustness.png
+wrote /home/uzair/Semester-7/RL/Project/figures/fig09_timelines.png
+wrote /home/uzair/Semester-7/RL/Project/figures/fig08_behaviour.png
+                   family  n_missions  mean_diff     ci95  p_value  missions_better         seed_means
+0                      bc          30   -228.100  401.625    0.270               13  -3833/-3586/-3302
+1                      dp          30   -262.033  497.752    0.310               11              -3608
+2                     dqn          30  -3885.367  461.096    0.000                0              -7231
+3                      mc          30    -14.233  566.705    0.961               15              -3360
+4                  patrol          30  -3235.067  426.635    0.000                0              -6581
+5                     ppo          30  -4743.833  394.059    0.000                0              -8089
+6               ppo_macro          30  -1504.900  572.409    0.000                4              -4850
+7            ppo_macro_bc          30    389.378  386.364    0.058               20  -2854/-3224/-2790
+8      ppo_macro_bc_local          30    542.233  419.522    0.018               23              -2803
+9   ppo_macro_bc_nocredit          30    318.933  438.348    0.163               18              -3027
+10              qlearning          30   -340.167  509.357    0.204               16              -3686
+11                 random          30  -5111.167  379.747    0.000                0              -8457
+12            react_block          30  -4975.800  390.717    0.000                0              -8321
+13        reinforce_macro          30  -4954.400  411.775    0.000                0              -8300
+14  reinforce_macro_lr1e4          30  -1841.600  492.447    0.000                4              -5187
+15                 remove          30  -3984.500  426.593    0.000                0              -7330
+16                  sarsa          30  -1181.433  627.314    0.001               11              -4527
+17                  sleep          30  -4954.400  411.775    0.000                0              -8300
+                          ret      sd   n  deliv  blue   red  lost  seeds     ci
+family                                                                          
+sleep                 -8299.9   396.8  30    7.8   6.4  11.6  76.7      1  142.0
+random                -8456.7   174.2  30    6.0  10.0   8.0   6.7      1   62.3
+remove                -7330.0   635.2  30   18.6   9.8   8.2   0.0      1  227.3
+react_block           -8321.3   210.4  30    7.5   9.4   8.6   6.7      1   75.3
+patrol                -6580.6   783.5  30   26.9  11.9   6.1  13.3      1  280.4
+react_retake          -3345.5  1052.6  30   62.8  16.1   1.9   0.0      1  376.7
+dp                    -3607.5   910.9  30   59.9  15.7   2.3   0.0      1  326.0
+mc                    -3359.7  1052.1  30   62.7  16.0   2.0   0.0      1  376.5
+sarsa                 -4526.9  1640.6  30   49.7  13.8   4.2   6.7      1  587.1
+qlearning             -3685.7  1285.7  30   59.0  15.9   2.1   0.0      1  460.1
+dqn                   -7230.9   869.8  30   19.7  10.8   7.2   3.3      1  311.3
+reinforce_macro       -8299.9   396.8  30    7.8   6.4  11.6  76.7      1  142.0
+reinforce_macro_lr1e4 -5187.1  1021.6  30   42.4  13.9   4.1   0.0      1  365.6
+ppo                   -8089.3   228.5  30   10.1  10.3   7.7   3.3      1   81.8
+ppo_macro             -4850.4  1337.5  30   46.1  14.3   3.7   0.0      1  478.6
+bc                    -3573.6  1017.3  90   60.3  16.3   1.7   0.0      3  210.2
+ppo_macro_bc_nocredit -3026.6   718.8  30   66.4  16.5   1.5   0.0      1  257.2
+ppo_macro_bc_local    -2803.3   720.9  30   68.9  16.8   1.2   0.0      1  258.0
+ppo_macro_bc          -2956.1   909.5  90   67.2  16.7   1.3   0.0      3  187.9
+wrote /home/uzair/Semester-7/RL/Project/dashboard/data traces: ['dp/seed0', 'dqn/seed0', 'ppo_macro_bc/seed1', 'react_retake', 'sleep']
+=== 18:30 ROBUST DONE

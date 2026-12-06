@@ -1,0 +1,21 @@
+All policies were trained on the default scenario only. We test them on four variations never seen in
+training (\cref{tab:robust}, \cref{fig:robust}), with 16 unseen missions each: a lower attack rate
+(0.02), a doubled attack rate (0.10), three drones already compromised at $t=0$, and a shorter radio range
+(20 instead of 30, which gives a sparser and more fragile network). BC+PPO has the highest return in
+\emph{every} variation. Its advantage over the rule \emph{grows} as conditions get harder. With a low attack
+rate there is little to defend and the two are tied (\rdiffAttackLow{} per mission, $p\rpAttackLow$). With
+a doubled attack rate the gain is \rdiffAttackXC{} $\pm$ \rciAttackXC{} ($p\rpAttackXC$). With three drones
+infected at the start it is \rdiffInitialInfection{} $\pm$ \rciInitialInfection{} ($p\rpInitialInfection$,
+better on \rbetterInitialInfection{} of 16 missions). With the shorter radio range it is
+\rdiffShortRange{} $\pm$ \rciShortRange{} ($p\rpShortRange$). This is consistent with what the agent
+learned. Holding back recaptures matters most when the attacker is busiest, because the rule then spends
+the most bandwidth on recaptures that fail. The tabular methods (DP, MC) stay close to the rule in every
+variation, while the from-scratch deep learners stay far below it. All methods degrade with the shorter
+radio range: fewer links means that a single seized relay cuts off more of the swarm, a failure mode that
+no defender action can fully prevent.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{fig07_robustness.png}
+\caption{Robustness heat-map: \% of mission data delivered in each unseen variation (trained on default only).}
+\label{fig:robust}
+\end{figure}
