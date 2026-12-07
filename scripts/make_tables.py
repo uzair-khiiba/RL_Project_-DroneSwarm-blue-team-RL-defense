@@ -37,11 +37,11 @@ def paired_tests(d, ref="react_retake/-", n_perm=200_000, seed=0):
     base = d[d.policy == ref].set_index("seed")["return"]
     rows = []
     for f, g in d[d.policy != ref].groupby("family"):
-        diff = (g.pivot_table(index="seed", columns="policy", values="return").mean(1) - base).dropna()
+        diff = (g.pivot_table(index="seed", columns="policy", values="return").mean(axis=1) - base).dropna()
         x = diff.values
         obs = abs(x.mean())
         flips = rng.choice([-1.0, 1.0], size=(n_perm, len(x)))
-        p = (np.sum(np.abs((flips * x).mean(1)) >= obs) + 1) / (n_perm + 1)
+        p = (np.sum(np.abs((flips * x).mean(axis=1)) >= obs) + 1) / (n_perm + 1)
         per_seed = g.groupby("policy")["return"].mean()
         rows.append({"family": f, "n_missions": len(x), "mean_diff": x.mean(),
                      "ci95": 1.96 * x.std(ddof=1) / np.sqrt(len(x)), "p_value": p,
@@ -62,7 +62,7 @@ def finetune_gain(d, n_perm=200_000, seed=0):
         return None
     x = np.concatenate(xs)
     flips = np.random.default_rng(seed).choice([-1.0, 1.0], size=(n_perm, len(x)))
-    p = (np.sum(np.abs((flips * x).mean(1)) >= abs(x.mean())) + 1) / (n_perm + 1)
+    p = (np.sum(np.abs((flips * x).mean(axis=1)) >= abs(x.mean())) + 1) / (n_perm + 1)
     return {"ftGain": f"{x.mean():+,.0f}", "ftCI": f"{1.96 * x.std(ddof=1) / np.sqrt(len(x)):,.0f}",
             "ftP": f"={p:.3f}" if p >= 0.001 else "<0.001", "ftBetter": str(int((x > 0).sum())),
             "ftN": str(len(x)), "ftSeeds": "/".join(f"{v.mean():+,.0f}" for v in xs)}
@@ -77,9 +77,9 @@ def robust_paired(df, fam_name="ppo_macro_bc", ref="react_retake/-", n_perm=200_
         g = s[s.family == fam_name]
         if base.empty or g.empty:
             continue
-        x = (g.pivot_table(index="seed", columns="policy", values="return").mean(1) - base).dropna().values
+        x = (g.pivot_table(index="seed", columns="policy", values="return").mean(axis=1) - base).dropna().values
         flips = np.random.default_rng(0).choice([-1.0, 1.0], size=(n_perm, len(x)))
-        p = (np.sum(np.abs((flips * x).mean(1)) >= abs(x.mean())) + 1) / (n_perm + 1)
+        p = (np.sum(np.abs((flips * x).mean(axis=1)) >= abs(x.mean())) + 1) / (n_perm + 1)
         key = "".join(w.capitalize() for w in sc.split("_"))
         key = "".join("ABCDEFGHIJ"[int(c)] if c.isdigit() else c for c in key)
         out[f"rdiff{key}"] = f"{x.mean():+,.0f}"
@@ -146,7 +146,7 @@ def main():
         rows += [r"\bottomrule", r"\end{tabular}"]
         (OUT / "table_robust.tex").write_text("\n".join(rows))
 
-    n_eval = int(t.n.max())
+    n_eval = int(d.seed.nunique())  # distinct mission seeds; NOT t.n, which pools training seeds (3 x 30 = 90)
     macros = {
         "numEvalMissions": str(n_eval),
         "bestPolicy": LABEL.get(best, best),

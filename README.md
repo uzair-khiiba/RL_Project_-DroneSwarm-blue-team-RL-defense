@@ -98,8 +98,8 @@ python -m http.server -d dashboard 8000                            # then open h
 | **BC + PPO (3 seeds)** | **−2,956** (seed means −2,854 / −3,224 / −2,790) | **67.2%** |
 
 * PPO fine-tuning improves on its own behaviour-cloned starting point on every seed: +617 ± 283 per
-  mission, p < 0.001 (paired permutation test over 90 missions).
-* BC+PPO beats the best rule on all three seeds: +389 ± 386 per mission, p = 0.058.
+  mission, p < 0.001 (paired permutation test: 3 seeds × 30 unseen missions).
+* BC+PPO beats the best rule on all three seeds: +389 ± 386 per mission, p = 0.058 (borderline significant).
 * What it learned: when malicious traffic is seen, it recaptures only 70% of the time instead of always,
   which saves the bandwidth that every recapture costs.
 

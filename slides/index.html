@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drone Swarm Defence with RL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* One palette shared with the films and the result cards (scripts/make_film.py). */
+:root{
+  --bg:#05080f; --bg2:#0a1120; --panel:#0e1628; --line:#1a2740; --grid:rgba(40,70,130,.13);
+  --ink:#ebf0fa; --muted:#8c9bb4; --dim:#5d6b83;
+  --blue:#5aaaff; --blue-deep:#1d4ed8; --red:#ff5046; --amber:#f5a524; --green:#3ce678; --grey:#8b93a1;
+  --ease:cubic-bezier(.2,.75,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);overflow:hidden}
+body{font-family:Lato,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+
+/* fixed 1600x900 stage, scaled to fit any screen (no reflow, no layout surprises) */
+#viewport{position:fixed;inset:0;overflow:hidden;background:var(--bg)}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center;overflow:hidden;
+  transform:translate(-50%,-50%);
+  background:
+    radial-gradient(1200px 700px at 85% -10%,rgba(29,78,216,.22),transparent 60%),
+    radial-gradient(900px 600px at -10% 110%,rgba(90,170,255,.08),transparent 60%),
+    linear-gradient(var(--grid) 1px,transparent 1px) 0 0/40px 40px,
+    linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/40px 40px,
+    var(--bg)}
+
+.slide{position:absolute;inset:0;padding:70px 96px 84px;display:flex;flex-direction:column;
+  opacity:0;visibility:hidden;transition:opacity .55s var(--ease),visibility 0s linear .55s}
+.slide.active{opacity:1;visibility:visible;transition:opacity .55s var(--ease),visibility 0s}
+
+/* typography */
+h1{font-weight:900;font-size:92px;line-height:1.02;letter-spacing:-.02em}
+h2{font-weight:900;font-size:56px;line-height:1.05;letter-spacing:-.015em;max-width:1300px}
+h3{font-weight:900;font-size:30px;line-height:1.15}
+p,li{font-size:25px;line-height:1.5;color:var(--ink)}
+.lead{font-size:28px;color:var(--muted);max-width:1180px;margin-top:18px}
+.muted{color:var(--muted)} .small{font-size:20px;line-height:1.45}
+.blue{color:var(--blue)} .red{color:var(--red)} .amber{color:var(--amber)} .green{color:var(--green)}
+.sec{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:700;color:var(--muted);margin-bottom:18px}
+.sec::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--blue);box-shadow:0 0 14px var(--blue)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* layout helpers */
+.body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.row{display:flex;gap:40px;align-items:stretch}
+.col{flex:1;min-width:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:36px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));border:1px solid var(--line);
+  border-radius:18px;padding:26px 28px}
+.card h3{margin-bottom:10px}
+.card p{font-size:22px;color:var(--muted)}
+.paper{background:#fff;border-radius:16px;padding:14px;box-shadow:0 20px 60px rgba(0,0,0,.45);display:flex;
+  align-items:center;justify-content:center;min-height:0}
+.paper img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+ul.clean{list-style:none;display:grid;gap:14px}
+ul.clean li{padding-left:30px;position:relative}
+ul.clean li::before{content:"";position:absolute;left:4px;top:.62em;width:10px;height:10px;border-radius:50%;background:var(--blue)}
+ul.clean li.r::before{background:var(--red)} ul.clean li.g::before{background:var(--green)} ul.clean li.a::before{background:var(--amber)}
+.pill{display:inline-block;padding:4px 14px;border-radius:999px;font-size:18px;font-weight:700;border:1px solid currentColor}
+
+/* entrance animation: elements with .rv rise in, staggered by --i */
+.rv{opacity:0}
+.slide.active .rv{animation:rise .8s var(--ease) both;animation-delay:calc(var(--i,0) * 120ms + 180ms)}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.slide.active .pop{animation:pop .7s var(--ease) both;animation-delay:calc(var(--i,0) * 120ms + 180ms)}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+
+/* bars that grow when the slide opens */
+.bars{display:grid;gap:14px}
+.bar{display:grid;grid-template-columns:300px 1fr 150px;gap:20px;align-items:center;font-size:23px}
+.bar .t{height:30px;border-radius:8px;background:rgba(255,255,255,.05);overflow:hidden;position:relative}
+.bar .t i{position:absolute;inset:0 auto 0 0;width:0;border-radius:8px;background:var(--c,var(--blue));
+  transition:width 1.2s var(--ease);box-shadow:0 0 18px color-mix(in srgb,var(--c,var(--blue)) 45%,transparent)}
+.slide.active .bar .t i{width:var(--w);transition-delay:calc(var(--i,0) * 110ms + 350ms)}
+.bar .v{text-align:right;font-weight:900}
+
+/* big stats */
+.stat .n{font-weight:900;font-size:120px;line-height:1;letter-spacing:-.03em}
+.stat .l{font-size:22px;color:var(--muted);margin-top:10px}
+
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:23px}
+th,td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:700;font-size:19px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.hl td{color:var(--blue);font-weight:900}
+
+/* footer chrome */
+#chrome{position:absolute;left:96px;right:96px;bottom:30px;display:flex;align-items:center;gap:22px;
+  font-size:17px;color:var(--dim);z-index:5;pointer-events:none}
+#chrome .track{flex:1;height:3px;background:var(--line);border-radius:2px;overflow:hidden}
+#chrome .track i{display:block;height:100%;width:0;background:var(--blue);transition:width .5s var(--ease)}
+#notes{position:absolute;left:60px;right:60px;bottom:64px;background:rgba(8,12,22,.96);border:1px solid var(--line);
+  border-radius:16px;padding:20px 26px;font-size:21px;line-height:1.5;color:#d6deeb;z-index:6;display:none;
+  max-height:330px;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#notes.on{display:block}
+#notes b{color:var(--blue)}
+.notes{display:none}
+#help{position:absolute;top:22px;right:28px;font-size:15px;color:var(--dim);z-index:5;transition:opacity .6s}
+
+/* slide-specific pieces */
+.titlevid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.titleshade{position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 22%,rgba(5,8,15,.75) 52%,rgba(5,8,15,.15) 100%)}
+.ladder{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.step{border-radius:16px;padding:18px 22px;border:1px solid var(--line);background:rgba(255,255,255,.025);
+  display:grid;grid-template-columns:44px 1fr auto;gap:4px 14px;align-items:center}
+.step .k{grid-row:1/3;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:20px;
+  background:rgba(255,255,255,.06);color:var(--muted)}
+.step b{font-size:24px}
+.step small{grid-column:2;font-size:18px;color:var(--muted)}
+.step .s{grid-row:1/3;grid-column:3;text-align:right;font-weight:900;font-size:26px}
+.step.ok{border-color:rgba(60,230,120,.35)} .step.ok .k{background:rgba(60,230,120,.14);color:var(--green)}
+.step.mid{border-color:rgba(245,165,36,.35)} .step.mid .k{background:rgba(245,165,36,.14);color:var(--amber)}
+.step.bad{border-color:rgba(255,80,70,.35)} .step.bad .k{background:rgba(255,80,70,.14);color:var(--red)}
+.step.best{border-color:var(--blue);background:rgba(90,170,255,.09);box-shadow:0 0 30px rgba(90,170,255,.18)}
+.step.best .k{background:var(--blue);color:#06101f}
+
+.snr{display:grid;gap:34px}
+.snr .lab{display:flex;justify-content:space-between;font-size:22px;color:var(--muted);margin-bottom:10px}
+.snr .lab b{color:var(--ink)}
+.noise{height:64px;border-radius:12px;position:relative;overflow:hidden;
+  background:repeating-linear-gradient(90deg,rgba(255,80,70,.55) 0 3px,rgba(255,80,70,.12) 3px 9px)}
+.slide.active .noise{animation:jitter .18s steps(2) infinite}
+@keyframes jitter{0%{background-position:0 0}100%{background-position:7px 0}}
+.signal{height:64px;border-radius:12px;background:rgba(255,255,255,.04);position:relative}
+.signal i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--blue);border-radius:12px;
+  box-shadow:0 0 20px var(--blue);transition:width 1.4s var(--ease)}
+.slide.active .signal i{width:2.8%;transition-delay:.9s}
+
+.pipe{display:grid;grid-template-columns:1fr 90px 1fr 90px 1fr;align-items:center;gap:0}
+.pipe .arrow{height:4px;background:linear-gradient(90deg,var(--line),var(--blue));position:relative;margin:0 10px}
+.pipe .arrow::after{content:"";position:absolute;right:-2px;top:-8px;border:10px solid transparent;border-left:14px solid var(--blue)}
+.pipe .card{min-height:250px}
+
+.vidwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.vidwrap video{max-width:100%;max-height:100%;border-radius:14px;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6);background:#000}
+
+.big-quote{font-size:40px;line-height:1.35;font-weight:700;max-width:1320px}
+.big-quote em{font-style:normal;color:var(--blue)}
+
+@media (prefers-reduced-motion:reduce){
+  .slide,.slide.active{transition:none}
+  .slide.active .rv,.slide.active .pop{animation:none;opacity:1}
+  .bar .t i,.signal i{transition:none}
+  .slide.active .noise{animation:none}
+}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+<!-- 1 TITLE -->
+<section class="slide" data-title="Title">
+  <video class="titlevid" src="../media/film/ppo_macro_bc-seed1__10000000.mp4" muted loop playsinline preload="auto"></video>
+  <div class="titleshade"></div>
+  <div class="body" style="position:relative;max-width:1000px">
+    <div class="sec rv" style="--i:0">CSE 482 Reinforcement Learning · IBA Karachi · Fall 2026</div>
+    <h1 class="rv" style="--i:1">Teaching a drone swarm to <span class="blue">defend its own network</span></h1>
+    <p class="lead rv" style="--i:2">Multi-agent reinforcement learning for blue-team cyber defence in CybORG (CAGE Challenge 3), from k-armed bandits to PPO.</p>
+    <p class="rv" style="--i:3;margin-top:44px;font-size:24px"><b>Uzair Ahmed Khuhro</b> <span class="muted">(29173)</span> &nbsp;·&nbsp; <b>Rashid Hussain</b> <span class="muted">(29152)</span></p>
+  </div>
+  <div class="notes">Open with the one-line pitch: <b>18 drones, a worm hijacking them, and a defender on every drone that sees only its own corner of the network.</b> The background is a real recorded mission: our learned defenders keeping the swarm blue.</div>
+</section>
+
+<!-- 2 WHY -->
+<section class="slide" data-title="Why this problem">
+  <div class="sec rv" style="--i:0">Motivation</div>
+  <h2 class="rv" style="--i:1">Swarms run on a network, and the network can be attacked faster than people can react</h2>
+  <div class="body">
+    <div class="g3">
+      <div class="card rv" style="--i:2"><h3 class="blue">Real and growing</h3><p>Search and rescue, agriculture, inspection, delivery. Every drone relays data for its neighbours, so the mesh network is the attack surface.</p></div>
+      <div class="card rv" style="--i:3"><h3 class="amber">Machine-speed threats</h3><p>Worms have spread worldwide within hours (WannaCry 2017); IoT devices were hijacked at scale (Mirai 2016). Humans can't watch every link.</p></div>
+      <div class="card rv" style="--i:4"><h3 class="green">An open research challenge</h3><p>Autonomous cyber defence is posed by DARPA and the international TTCP <b>CAGE</b> challenges. We tackle CAGE&nbsp;Challenge&nbsp;3.</p></div>
+    </div>
+    <p class="rv muted" style="--i:5;margin-top:40px">And it holds every hard part of RL from the course in one problem: partial observability, delayed and shared reward, many agents, costly actions. Course theme: <b style="color:var(--ink)">C, edge and resource-constrained systems</b>, since every decision is made on board a drone, and the trade-off is bandwidth.</p>
+  </div>
+  <div class="notes">Three layers: the application is real; attacks are faster than humans; it is an open benchmark challenge. Then the course angle: <b>this one problem tests every method we studied.</b></div>
+</section>
+
+<!-- 3 SCENARIO -->
+<section class="slide" data-title="The scenario">
+  <div class="sec rv" style="--i:0">The environment: CybORG DroneSwarm</div>
+  <h2 class="rv" style="--i:1">18 drones, a worm, and a defender on every drone</h2>
+  <div class="body">
+    <div class="row" style="align-items:center">
+      <div class="paper pop" style="--i:2;flex:1.35;padding:0;overflow:hidden;background:#000"><img src="../figures/fig01_scenario.png" alt="Split-screen render: no defence vs learned defenders"></div>
+      <div class="col">
+        <ul class="clean">
+          <li class="rv" style="--i:3"><b>18 drones</b> fly as a swarm; links exist only within 30 units, so the network <b>changes shape</b>.</li>
+          <li class="g rv" style="--i:4"><b>Green agents</b> send mission data over the links every step.</li>
+          <li class="r rv" style="--i:5"><b>Red worm</b> gets a foothold, seizes drones (root) and <b>evicts</b> their defender.</li>
+          <li class="rv" style="--i:6"><b>Blue defenders</b> (one per drone) are what we train.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="notes">The picture is the same recorded mission at step 210. Left: no defence, the worm owns most drones. Right: our defenders keep all 18 secure. Green beams are recapture attempts.</div>
+</section>
+
+<!-- 4 SEES / DOES -->
+<section class="slide" data-title="Observations, actions, reward">
+  <div class="sec rv" style="--i:0">What a defender sees and can do</div>
+  <h2 class="rv" style="--i:1">A local, noisy view, 56 actions, and one shared reward</h2>
+  <div class="body">
+    <div class="g3">
+      <div class="card rv" style="--i:2"><h3 class="blue">Observation · 108 numbers</h3>
+        <ul class="clean small" style="gap:8px"><li>did my last action succeed?</li><li>which IPs am I blocking?</li><li>malicious process on my drone?</li><li>who sends me malicious traffic?</li><li>drone positions</li></ul>
+        <p class="small" style="margin-top:12px">It <b class="red">cannot</b> see who controls other drones (a POMDP).</p></div>
+      <div class="card rv" style="--i:3"><h3 class="amber">Actions · 56</h3>
+        <table style="font-size:19px"><tr><td>RetakeControl</td><td class="n">×18</td></tr><tr><td>RemoveOtherSessions</td><td class="n">×1</td></tr><tr><td>BlockTraffic</td><td class="n">×18</td></tr><tr><td>AllowTraffic</td><td class="n">×18</td></tr><tr><td>Sleep</td><td class="n">×1</td></tr></table>
+        <p class="small" style="margin-top:12px">Every action has a cost: retakes use bandwidth, blocks cut the swarm's own links.</p></div>
+      <div class="card rv" style="--i:4"><h3 class="green">Reward · team</h3>
+        <p style="color:var(--ink)"><b>−1</b> per failed data transfer per step.</p>
+        <p class="small" style="margin-top:10px">Best possible return is 0. If every defender is evicted the mission is <b class="red">lost</b>, with −18 per remaining step.</p>
+        <p class="small" style="margin-top:10px">500 steps per mission.</p></div>
+    </div>
+  </div>
+  <div class="notes">Stress partial observability: the process flag fired on only 6 of 33 steps where red was actually present. And the <b>shared</b> reward: 18 agents get the same number.</div>
+</section>
+
+<!-- 5 FORMULATION -->
+<section class="slide" data-title="RL formulation">
+  <div class="sec rv" style="--i:0">RL formulation</div>
+  <h2 class="rv" style="--i:1">A decentralised POMDP with one shared policy</h2>
+  <div class="body">
+    <div class="g2">
+      <table class="rv" style="--i:2">
+        <tr><th>Element</th><th>Choice</th></tr>
+        <tr><td>Agents</td><td>18 defenders, <b>parameter sharing</b></td></tr>
+        <tr><td>Observation</td><td>own view → 138 features</td></tr>
+        <tr><td>Actions</td><td>56 raw, or 5 <b>macro-actions</b></td></tr>
+        <tr><td>Reward</td><td>team reward ÷ 18 (scaled)</td></tr>
+        <tr><td>Discount</td><td>γ = 0.99 (deep), 0.95 (tabular)</td></tr>
+        <tr><td>Evaluation</td><td>seeds ≥ 10,000,000, never trained on</td></tr>
+      </table>
+      <div style="display:grid;gap:22px">
+        <div class="card rv" style="--i:3"><h3>Macro-actions</h3><p>Sleep · Remove · RetakeSuspect · BlockSuspect · AllowAll. They fix <i>whom</i> to target from the agent's own view; <b style="color:var(--ink)">when</b> to act is learned.</p></div>
+        <div class="card rv" style="--i:4"><h3>Eviction = truncation</h3><p>Rewards are always negative, so a 0-valued "terminal" eviction would make getting hacked look good. We bootstrap instead and avoid the reward hack.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="notes">Parameter sharing: 18 times more experience per mission. Macro-actions are standard temporal and structural abstractions; we also report PPO on the raw 56 actions.</div>
+</section>
+
+<!-- 6 BASELINES -->
+<section class="slide" data-title="Baselines">
+  <div class="sec rv" style="--i:0">Hand-written baselines · 30 unseen missions</div>
+  <h2 class="rv" style="--i:1">Blocking is self-harm. Recapturing is what works.</h2>
+  <div class="body">
+    <div class="bars">
+      <div class="bar rv" style="--i:2"><span>Sleep (no defence)</span><div class="t"><i style="--w:7.8%;--c:var(--grey)"></i></div><span class="v num">7.8%</span></div>
+      <div class="bar rv" style="--i:3"><span>React + Block</span><div class="t"><i style="--w:7.5%;--c:#b39ddb"></i></div><span class="v num">7.5%</span></div>
+      <div class="bar rv" style="--i:4"><span>Always Remove</span><div class="t"><i style="--w:18.6%;--c:var(--grey)"></i></div><span class="v num">18.6%</span></div>
+      <div class="bar rv" style="--i:5"><span>Patrol</span><div class="t"><i style="--w:26.9%;--c:var(--grey)"></i></div><span class="v num">26.9%</span></div>
+      <div class="bar rv" style="--i:6"><span><b>React + Retake</b></span><div class="t"><i style="--w:62.8%;--c:var(--amber)"></i></div><span class="v num amber">62.8%</span></div>
+    </div>
+    <p class="rv muted" style="--i:7;margin-top:30px">Share of mission data delivered. <b class="amber">React + Retake</b> (purge if infected, recapture whoever attacks you) is the bar our learners must clear.</p>
+  </div>
+  <div class="notes">React+Block is as bad as doing nothing: blocking cuts the swarm's own links. React+Retake is strong, and it later becomes the teacher for our main agent.</div>
+</section>
+
+<!-- 7 LADDER -->
+<section class="slide" data-title="The course ladder">
+  <div class="sec rv" style="--i:0">Every method from the course, one protocol</div>
+  <h2 class="rv" style="--i:1">From k-armed bandits to policy gradients</h2>
+  <div class="body">
+    <div class="ladder">
+      <div class="step ok rv" style="--i:2"><span class="k">1</span><b>k-armed bandit</b><small>picks the best rule (UCB 99.7%)</small><span class="s green">✓</span></div>
+      <div class="step ok rv" style="--i:3"><span class="k">2</span><b>DP · value iteration</b><small>on a learned 24-state model</small><span class="s num">60%</span></div>
+      <div class="step ok rv" style="--i:4"><span class="k">3</span><b>Monte Carlo control</b><small>whole-episode returns</small><span class="s num">63%</span></div>
+      <div class="step mid rv" style="--i:5"><span class="k">4</span><b>SARSA</b><small>one-step TD, on-policy</small><span class="s num amber">50%</span></div>
+      <div class="step ok rv" style="--i:6"><span class="k">5</span><b>Q-learning</b><small>one-step TD, off-policy</small><span class="s num">59%</span></div>
+      <div class="step bad rv" style="--i:7"><span class="k">6</span><b>Double DQN</b><small>degrades as ε decays</small><span class="s num red">20%</span></div>
+      <div class="step bad rv" style="--i:8"><span class="k">7</span><b>REINFORCE</b><small>collapses or never moves</small><span class="s num red">8–42%</span></div>
+      <div class="step mid rv" style="--i:9"><span class="k">8</span><b>PPO from scratch</b><small>improving, too slowly</small><span class="s num amber">46%</span></div>
+      <div class="step best rv" style="--i:10"><span class="k">9</span><b>BC + PPO (ours)</b><small>imitate, then improve</small><span class="s num blue">67%</span></div>
+    </div>
+    <p class="rv muted small" style="--i:11;margin-top:22px">Mission data delivered on 30 unseen missions. Best hand-written rule: 62.8%.</p>
+  </div>
+  <div class="notes">Tell the story in colour: green reached rule level, amber partly worked, red failed. The interesting question is <b>why</b> the one-step and from-scratch methods fail. That's the next slide.</div>
+</section>
+
+<!-- 8 BANDIT -->
+<section class="slide" data-title="Bandits">
+  <div class="sec rv" style="--i:0">Step 1 · k-armed bandit</div>
+  <h2 class="rv" style="--i:1">Bandits find the best fixed rule, but can never beat it</h2>
+  <div class="body">
+    <div class="row" style="align-items:center">
+      <div class="paper pop" style="--i:2;flex:1.5;height:560px"><img src="../figures/fig02_bandit.png" alt="Bandit results"></div>
+      <div class="col" style="flex:.8">
+        <ul class="clean">
+          <li class="rv" style="--i:3">Arms = 6 defence rules, one pull = one mission</li>
+          <li class="g rv" style="--i:4"><b>UCB</b> 99.7% optimal pulls, lowest regret</li>
+          <li class="rv" style="--i:5">Optimistic 99.3% · ε=0.1 92% · gradient 84%</li>
+          <li class="r rv" style="--i:6">ε=0.01 only 49%: it locks onto an early favourite</li>
+          <li class="a rv" style="--i:7">No state, so the ceiling is the best rule</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="notes">2000 runs × 300 pulls, rewards resampled from 40 real recorded missions per arm. A clean demonstration of exploration vs exploitation.</div>
+</section>
+
+<!-- 9 LEARNING CURVES -->
+<section class="slide" data-title="Learning curves">
+  <div class="sec rv" style="--i:0">Training logs</div>
+  <h2 class="rv" style="--i:1">Whole-return methods climb; one-step TD and scratch deep RL don't</h2>
+  <div class="body">
+    <div class="paper pop" style="--i:2;height:560px;margin-top:24px"><img src="../figures/fig03_learning_curves.png" alt="Learning curves"></div>
+  </div>
+  <div class="notes">Left: DP and MC climb to rule level; SARSA and Q-learning swing. Right: DQN gets worse as exploration decays, REINFORCE at 1e-3 collapses to Sleep, and BC+PPO (3 seeds, shaded range) starts at the cloned rule and improves.</div>
+</section>
+
+<!-- 10 INSIGHT -->
+<section class="slide" data-title="The key insight">
+  <div class="sec rv" style="--i:0">The key insight · we measured the learning signal</div>
+  <h2 class="rv" style="--i:1">One defender's choice is almost invisible in the shared reward</h2>
+  <div class="body">
+    <div class="snr">
+      <div class="rv" style="--i:2"><div class="lab"><span>Noise: spread of the return after any action</span><b class="num">σ ≈ 3.2</b></div><div class="noise"></div></div>
+      <div class="rv" style="--i:3"><div class="lab"><span>Signal: best action minus worst action</span><b class="num blue">≤ 0.09</b></div><div class="signal"><i></i></div></div>
+    </div>
+    <div class="g3" style="margin-top:44px">
+      <div class="card rv" style="--i:4"><h3 class="red">One-step TD fails</h3><p>A retake's bandwidth cost is <b style="color:var(--ink)">immediate</b>; its benefit is delayed and shared, so DQN and SARSA drift to passive play.</p></div>
+      <div class="card rv" style="--i:5"><h3 class="green">MC and DP cope</h3><p>Whole returns and a solved model don't suffer from the one-step bias.</p></div>
+      <div class="card rv" style="--i:6"><h3 class="amber">PG needs data</h3><p>Unbiased, but at signal-to-noise &lt; 0.03 it needs far more missions than our budget.</p></div>
+    </div>
+  </div>
+  <div class="notes">This is the most important slide. <b>Signal-to-noise below 0.03.</b> The cost of a recapture is paid now by one agent; the benefit arrives later and is shared by 18. That single fact explains every success and failure on the ladder.</div>
+</section>
+
+<!-- 11 METHOD -->
+<section class="slide" data-title="Our method">
+  <div class="sec rv" style="--i:0">Our main agent</div>
+  <h2 class="rv" style="--i:1">Imitate the best rule, then let reinforcement learning improve it</h2>
+  <div class="body">
+    <div class="pipe">
+      <div class="card rv" style="--i:2"><h3 class="amber">1 · Behaviour cloning</h3><p>24 missions of React+Retake (186k decisions). The actor learns to copy it (95% agreement); the critic learns its returns.</p></div>
+      <div class="arrow rv" style="--i:3"></div>
+      <div class="card rv" style="--i:4"><h3 class="blue">2 · PPO fine-tuning</h3><p>320 missions. GAE λ=0.95, clip 0.2, entropy bonus. A <b style="color:var(--ink)">centralised critic</b> sees the true state in training only (CTDE).</p></div>
+      <div class="arrow rv" style="--i:5"></div>
+      <div class="card rv" style="--i:6"><h3 class="green">3 · Credit</h3><p>Small difference-reward bonus when <i>my</i> recapture (+2) or purge (+1) succeeds, so each agent sees its own contribution.</p></div>
+    </div>
+    <p class="rv muted" style="--i:7;margin-top:36px">This turns the problem from <b style="color:var(--ink)">searching</b> for a policy into <b style="color:var(--ink)">improving</b> one, the same recipe AlphaStar used (imitation first, then RL). Ablations show <b style="color:var(--ink)">step 1 is what matters</b>: the critic and the credit bonus made no measurable difference.</p>
+  </div>
+  <div class="notes">If asked "isn't this just copying?": cloning alone matches the rule; the RL stage is what beats it. That's on the next slide.</div>
+</section>
+
+<!-- 12 HEADLINE -->
+<section class="slide" data-title="Headline result">
+  <div class="sec rv" style="--i:0">Headline result · 30 unseen missions, identical for every policy</div>
+  <h2 class="rv" style="--i:1">RL beats the best hand-written rule on every training seed</h2>
+  <div class="body">
+    <div class="g3" style="gap:50px">
+      <div class="stat pop" style="--i:2"><div class="n blue num"><span class="count" data-to="67">0</span>%</div><div class="l">data delivered · <b style="color:var(--ink)">BC + PPO</b> (3 seeds)</div></div>
+      <div class="stat pop" style="--i:3"><div class="n amber num"><span class="count" data-to="63">0</span>%</div><div class="l">best hand-written rule</div></div>
+      <div class="stat pop" style="--i:4"><div class="n red num"><span class="count" data-to="8">0</span>%</div><div class="l">no defence · swarm lost in 77% of missions</div></div>
+    </div>
+    <div class="g2" style="margin-top:56px">
+      <div class="card rv" style="--i:5"><h3><span class="green">+617</span> per mission vs its own imitation start</h3><p>Better on all 3 seeds (+978 / +362 / +513), <b style="color:var(--ink)">p &lt; 0.001</b>. The gain comes from RL, not copying.</p></div>
+      <div class="card rv" style="--i:6"><h3><span class="blue">+389</span> per mission vs the best rule</h3><p>All 3 seeds better (seed 1 by only +122), 20 of 30 missions; <b style="color:var(--ink)">p = 0.058</b>, borderline, and we report it as such.</p></div>
+    </div>
+  </div>
+  <div class="notes">Paired tests: every policy faces the same 30 missions, so we compare mission by mission (sign-flip permutation test). Be upfront that p = 0.058 is borderline; the strong claims are the +617 and robustness.</div>
+</section>
+
+<!-- 13 EVAL CHART -->
+<section class="slide" data-title="All results">
+  <div class="sec rv" style="--i:0">Held-out evaluation · all 19 policies</div>
+  <h2 class="rv" style="--i:1">Return, data delivered, and drones kept under blue control</h2>
+  <div class="body">
+    <div class="paper pop" style="--i:2;height:560px"><img src="../figures/fig06_evaluation.png" alt="Evaluation of all policies"></div>
+  </div>
+  <div class="notes">Error bars are 95% confidence intervals. Note the ablations at the top: BC+PPO variants all beat the rule; PPO from scratch and DQN are far below.</div>
+</section>
+
+<!-- 14 BEHAVIOUR -->
+<section class="slide" data-title="What it learned">
+  <div class="sec rv" style="--i:0">Evidence of learned, non-fixed behaviour</div>
+  <h2 class="rv" style="--i:1">It learned to hold back recaptures that waste bandwidth</h2>
+  <div class="body">
+    <div class="g2" style="gap:70px">
+      <div>
+        <h3 class="rv amber" style="--i:2;margin-bottom:18px">Rule · when malicious traffic is seen</h3>
+        <div class="bars">
+          <div class="bar rv" style="--i:3;grid-template-columns:150px 1fr 90px"><span>Retake</span><div class="t"><i style="--w:100%;--c:var(--amber)"></i></div><span class="v num">100%</span></div>
+          <div class="bar rv" style="--i:4;grid-template-columns:150px 1fr 90px"><span>Remove</span><div class="t"><i style="--w:0%"></i></div><span class="v num muted">0%</span></div>
+          <div class="bar rv" style="--i:5;grid-template-columns:150px 1fr 90px"><span>Sleep</span><div class="t"><i style="--w:0%"></i></div><span class="v num muted">0%</span></div>
+        </div>
+      </div>
+      <div>
+        <h3 class="rv blue" style="--i:2;margin-bottom:18px">RL agent · same situation</h3>
+        <div class="bars">
+          <div class="bar rv" style="--i:6;grid-template-columns:150px 1fr 90px"><span>Retake</span><div class="t"><i style="--w:70%"></i></div><span class="v num blue">70%</span></div>
+          <div class="bar rv" style="--i:7;grid-template-columns:150px 1fr 90px"><span>Remove</span><div class="t"><i style="--w:15%"></i></div><span class="v num blue">15%</span></div>
+          <div class="bar rv" style="--i:8;grid-template-columns:150px 1fr 90px"><span>Sleep</span><div class="t"><i style="--w:13%"></i></div><span class="v num blue">13%</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="g3" style="margin-top:46px">
+      <div class="card rv" style="--i:9"><p><b style="color:var(--ink)">Situation-dependent:</b> infected → purge 90%; quiet → purge 91%. Not a fixed sequence.</p></div>
+      <div class="card rv" style="--i:10"><p><b style="color:var(--ink)">Different from its teacher:</b> about 28% of recaptures held back, saving bandwidth.</p></div>
+      <div class="card rv" style="--i:11"><p><b style="color:var(--ink)">DQN, in contrast:</b> only 24% of its recaptures hit a real attacker.</p></div>
+    </div>
+  </div>
+  <div class="notes">This is the rubric's "evidence of non-fixed behaviour". The agent changed exactly the rule's weakness we predicted: over-eager recaptures.</div>
+</section>
+
+<!-- 15 ROBUSTNESS -->
+<section class="slide" data-title="Robustness">
+  <div class="sec rv" style="--i:0">Robustness · conditions never seen in training</div>
+  <h2 class="rv" style="--i:1">Best policy in all 4 unseen scenarios, and the harder it gets, the bigger the gain</h2>
+  <div class="body">
+    <table class="rv" style="--i:2">
+      <tr><th>Unseen scenario</th><th>What changes</th><th class="n">Rule</th><th class="n">RL agent</th><th class="n">Gain / mission</th><th class="n">p</th></tr>
+      <tr><td>Low attack</td><td class="muted">Trojan rate 0.02</td><td class="n">−1,826</td><td class="n">−1,713</td><td class="n">+114</td><td class="n muted">0.51</td></tr>
+      <tr class="hl"><td>Attack × 2</td><td style="color:var(--muted);font-weight:400">Trojan rate 0.10</td><td class="n">−5,590</td><td class="n">−4,701</td><td class="n">+889</td><td class="n">0.010</td></tr>
+      <tr class="hl"><td>Infected start</td><td style="color:var(--muted);font-weight:400">3 drones hacked at t=0</td><td class="n">−4,095</td><td class="n">−2,981</td><td class="n">+1,114</td><td class="n">0.002</td></tr>
+      <tr><td>Short range</td><td class="muted">radio range 20 (was 30)</td><td class="n">−5,953</td><td class="n">−5,419</td><td class="n">+534</td><td class="n muted">0.040*</td></tr>
+    </table>
+    <p class="rv muted" style="--i:3;margin-top:30px">Returns (higher is better), 16 unseen missions per scenario, paired by mission. Highlighted: significant after a Bonferroni correction for 4 tests (p &lt; 0.0125). *Short range is a trend, not significant after correction. With few attacks there is little to defend, so everyone ties.</p>
+  </div>
+  <div class="notes">Trained on the default scenario only. Significant in 2 of 4 after Bonferroni correction (threshold 0.05/4 = 0.0125); short range (p = 0.040) is only a trend. Holding back recaptures matters most when the attacker is busiest.</div>
+</section>
+
+<!-- 16 ABLATIONS -->
+<section class="slide" data-title="Ablations">
+  <div class="sec rv" style="--i:0">Ablations · remove one ingredient at a time</div>
+  <h2 class="rv" style="--i:1">The warm start matters most; the centralised critic, surprisingly, didn't</h2>
+  <div class="body">
+    <div class="bars">
+      <div class="bar rv" style="--i:2"><span>Full BC + PPO</span><div class="t"><i style="--w:68.3%"></i></div><span class="v num blue">68.3%</span></div>
+      <div class="bar rv" style="--i:3"><span>Local critic (no CTDE)</span><div class="t"><i style="--w:68.9%;--c:var(--green)"></i></div><span class="v num green">68.9%</span></div>
+      <div class="bar rv" style="--i:4"><span>No credit bonus</span><div class="t"><i style="--w:66.4%;--c:#db2777"></i></div><span class="v num" style="color:#db2777">66.4%</span></div>
+      <div class="bar rv" style="--i:5"><span>No warm start</span><div class="t"><i style="--w:46.1%;--c:var(--amber)"></i></div><span class="v num amber">46.1%</span></div>
+      <div class="bar rv" style="--i:6"><span>No warm start, raw actions</span><div class="t"><i style="--w:10.1%;--c:var(--red)"></i></div><span class="v num red">10.1%</span></div>
+    </div>
+    <p class="rv muted" style="--i:7;margin-top:30px">Data delivered, seed 0 of each variant, 30 unseen missions. We report the critic result as found: an honest negative result.</p>
+  </div>
+  <div class="notes">One seed per ablation (compute limit), so small differences are within noise. The big, clear effect is the warm start: −4,850 from scratch vs −2,854 warm-started.</div>
+</section>
+
+<!-- 17 FILM -->
+<section class="slide" data-title="Demo film">
+  <div class="sec rv" style="--i:0">Demo · one recorded mission, same attacker on both sides</div>
+  <div class="vidwrap rv" style="--i:1">
+    <video id="film" src="../media/film_no_defence_vs_rl.mp4" controls muted playsinline preload="metadata"></video>
+  </div>
+  <div class="notes">Left: no defence, the swarm is lost at step 390. Right: our RL defenders, 18/18 secure at the end, 77% of data delivered. This mission shows the effect clearly; the closing card shows the honest 30-mission averages. Second film (vs the rule): media/film_rule_vs_rl.mp4.</div>
+</section>
+
+<!-- 18 FAILURES -->
+<section class="slide" data-title="Failures and limits">
+  <div class="sec rv" style="--i:0">Failure cases and limitations</div>
+  <h2 class="rv" style="--i:1">What didn't work, and what we would not claim</h2>
+  <div class="body">
+    <div class="g2">
+      <ul class="clean">
+        <li class="r rv" style="--i:2"><b>DQN</b> degrades as exploration decays (one-step TD bias)</li>
+        <li class="r rv" style="--i:3"><b>REINFORCE</b> at lr 10⁻³ collapses to "always sleep"</li>
+        <li class="r rv" style="--i:4"><b>Raw 56 actions</b>: PPO wastes moves on blocks</li>
+        <li class="r rv" style="--i:5">Our agent still loses <b>about a third</b> of the data</li>
+      </ul>
+      <ul class="clean">
+        <li class="a rv" style="--i:6">One training scenario; ablations use 1 seed</li>
+        <li class="a rv" style="--i:7">"Beats the rule" is borderline at 30 missions</li>
+        <li class="a rv" style="--i:8">Fixed (non-adaptive) attacker</li>
+        <li class="a rv" style="--i:9">Simulation only: a sim-to-real gap remains</li>
+      </ul>
+    </div>
+  </div>
+  <div class="notes">Saying this ourselves shows maturity. Each failure has an explanation from the signal-to-noise insight.</div>
+</section>
+
+<!-- 19 IMPACT -->
+<section class="slide" data-title="Impact and future">
+  <div class="sec rv" style="--i:0">Beyond this project</div>
+  <h2 class="rv" style="--i:1">A template for any team of agents defending a network</h2>
+  <div class="body">
+    <div class="g4">
+      <div class="card rv" style="--i:2"><h3 class="blue">IoT networks</h3><p>sensors vs botnets: isolate, re-flash</p></div>
+      <div class="card rv" style="--i:3"><h3 class="blue">Vehicle networks</h3><p>platoons vs spoofed messages</p></div>
+      <div class="card rv" style="--i:4"><h3 class="blue">Power grids</h3><p>substations vs cascading attacks</p></div>
+      <div class="card rv" style="--i:5"><h3 class="blue">Epidemics</h3><p>treat ≈ retake, quarantine ≈ block</p></div>
+    </div>
+    <div class="g2" style="margin-top:30px">
+      <div class="card rv" style="--i:6"><h3>Reusable recipe</h3><p>Formulate → <b style="color:var(--ink)">measure the signal</b> → warm-start from the existing rule → RL fine-tune → paired, robust evaluation.</p></div>
+      <div class="card rv" style="--i:7"><h3>Next steps</h3><p>Learn <i>whom</i> to target · memory (RNN) · agent messages · graph policies for any swarm size · adaptive attacker (self-play).</p></div>
+    </div>
+  </div>
+  <div class="notes">The epidemic analogy shows the structure is the point: a costly action that helps later, and a protective action that also hurts your own connectivity.</div>
+</section>
+
+<!-- 20 CLOSE -->
+<section class="slide" data-title="Conclusion">
+  <div class="sec rv" style="--i:0">Conclusion</div>
+  <div class="body">
+    <p class="big-quote rv" style="--i:1">Learning from scratch failed, so we <em>measured why</em>: one defender's action is almost invisible in a shared reward. That diagnosis led to a fix, <em>imitate, then improve with RL</em>, which beat the best rule on every seed (borderline, p&nbsp;=&nbsp;0.058), held up in unseen conditions, and learned something we can explain.</p>
+    <div class="row rv" style="--i:2;margin-top:56px;gap:60px">
+      <div class="stat"><div class="n blue num" style="font-size:72px">67%</div><div class="l">vs 63% rule · 8% none</div></div>
+      <div class="stat"><div class="n green num" style="font-size:72px">+617</div><div class="l">RL over imitation, p &lt; 0.001</div></div>
+      <div class="stat"><div class="n amber num" style="font-size:72px">4 / 4</div><div class="l">unseen scenarios, best policy</div></div>
+    </div>
+    <p class="rv" style="--i:3;margin-top:56px;font-size:34px;font-weight:900">Thank you · Questions?</p>
+  </div>
+  <div class="notes">End on the four numbers. Have the live viewer ready if asked whether it is real: python scripts/watch.py --policy ppo_macro_bc/seed1 --seed 10000000</div>
+</section>
+
+<div id="notes"></div>
+<div id="chrome"><span id="sname"></span><div class="track"><i id="prog"></i></div><span id="snum" class="num"></span></div>
+<div id="help">← → navigate · F fullscreen · N notes</div>
+</div></div>
+
+<script>
+{
+const slides=[...document.querySelectorAll(".slide")];
+const stage=document.getElementById("stage");
+const notes=document.getElementById("notes");
+let cur=0;
+
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener("resize",fit);fit();
+
+function countUp(el){
+  const to=+el.dataset.to,dur=1300,t0=performance.now();
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduce){el.textContent=to;return}
+  const tick=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=Math.round(to*e);if(k<1)requestAnimationFrame(tick)};
+  el.textContent="0";setTimeout(()=>requestAnimationFrame(tick),350);
+}
+
+function show(i){
+  i=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,k)=>{
+    const on=k===i;s.classList.toggle("active",on);
+    s.querySelectorAll("video").forEach(v=>{
+      if(on){if(v.classList.contains("titlevid")||v.id==="film"){v.currentTime=0;v.play().catch(()=>{})}}
+      else v.pause();
+    });
+  });
+  cur=i;
+  slides[i].querySelectorAll(".count").forEach(countUp);
+  document.getElementById("prog").style.width=((i+1)/slides.length*100)+"%";
+  document.getElementById("snum").textContent=`${i+1} / ${slides.length}`;
+  document.getElementById("sname").textContent=slides[i].dataset.title||"";
+  const n=slides[i].querySelector(".notes");notes.innerHTML=n?n.innerHTML:"";
+  if(location.hash!=="#"+(i+1))history.replaceState(null,"","#"+(i+1));
+}
+
+addEventListener("keydown",e=>{
+  if(["ArrowRight","PageDown"," ","Enter"].includes(e.key)){e.preventDefault();show(cur+1)}
+  else if(["ArrowLeft","PageUp","Backspace"].includes(e.key)){e.preventDefault();show(cur-1)}
+  else if(e.key==="Home")show(0);
+  else if(e.key==="End")show(slides.length-1);
+  else if(e.key==="n"||e.key==="N")notes.classList.toggle("on");
+  else if(e.key==="f"||e.key==="F"){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}
+});
+stage.addEventListener("click",e=>{
+  if(e.target.closest("video,#notes,a"))return;
+  const r=stage.getBoundingClientRect();show(e.clientX>r.left+r.width/3?cur+1:cur-1);
+});
+let tx=null;
+addEventListener("touchstart",e=>{tx=e.touches[0].clientX},{passive:true});
+addEventListener("touchend",e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)show(dx<0?cur+1:cur-1);tx=null});
+addEventListener("hashchange",()=>{const k=parseInt(location.hash.slice(1),10);if(k&&k-1!==cur)show(k-1)});
+setTimeout(()=>{document.getElementById("help").style.opacity=0},6000);
+
+const start=parseInt(location.hash.slice(1),10);
+show(start?start-1:0);
+}
+</script>
+</body>
+</html>

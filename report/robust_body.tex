@@ -7,7 +7,10 @@ rate there is little to defend and the two are tied (\rdiffAttackLow{} per missi
 a doubled attack rate the gain is \rdiffAttackXC{} $\pm$ \rciAttackXC{} ($p\rpAttackXC$). With three drones
 infected at the start it is \rdiffInitialInfection{} $\pm$ \rciInitialInfection{} ($p\rpInitialInfection$,
 better on \rbetterInitialInfection{} of 16 missions). With the shorter radio range it is
-\rdiffShortRange{} $\pm$ \rciShortRange{} ($p\rpShortRange$). This is consistent with what the agent
+\rdiffShortRange{} $\pm$ \rciShortRange{} ($p\rpShortRange$). These are four tests, so we apply a
+Bonferroni correction (significance threshold $0.05/4=0.0125$): the doubled-attack and infected-start
+gains remain significant, while the short-range gain does not and should be read as a trend. The
+pattern is consistent with what the agent
 learned. Holding back recaptures matters most when the attacker is busiest, because the rule then spends
 the most bandwidth on recaptures that fail. The tabular methods (DP, MC) stay close to the rule in every
 variation, while the from-scratch deep learners stay far below it. All methods degrade with the shorter

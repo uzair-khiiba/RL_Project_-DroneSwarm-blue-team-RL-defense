@@ -1,6 +1,6 @@
 # The project, explained
 
-A complete walkthrough of what we built, why, what happened, and how to explain it. Read it top to
+A complete walkthrough of what we built, why, what happened, and how to explain it. For *why it matters, impact, and follow-on projects*, see `defending_the_project.md`. Read this file top to
 bottom once. Before the viva, sections 1, 7, 8 and 12 are the ones to know by heart.
 
 ---
@@ -304,10 +304,10 @@ This explanation ties all the results together. If you explain one thing well, m
 | Low attack | Trojan rate 0.02 (was 0.05) | −1,826 | −1,713 | +114 | 0.51 |
 | Attack × 2 | Trojan rate 0.10 | −5,590 | −4,701 | **+889** | **0.010** |
 | Initial infection | 3 drones infected at t = 0 | −4,095 | −2,981 | **+1,114** | **0.002** |
-| Short range | radio range 20 (was 30) | −5,953 | −5,419 | **+534** | **0.040** |
+| Short range | radio range 20 (was 30) | −5,953 | −5,419 | +534 | 0.040 (trend) |
 
 **The RL agent is the best policy in every variation, and the advantage grows as conditions get harder.**
-It's significant in 3 of 4. With few attacks there is little to defend, so everyone ties.
+These are four tests, so we apply a Bonferroni correction (threshold 0.05/4 = 0.0125): **significant in 2 of 4** (attack × 2, infected start). Short range (p = 0.040) is a trend, not significant after correction. With few attacks there is little to defend, so everyone ties.
 
 ### 8.4 Ablations: remove one ingredient at a time (1 seed each)
 | Variant | Return | What it shows |

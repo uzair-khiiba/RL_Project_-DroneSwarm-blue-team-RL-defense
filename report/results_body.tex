@@ -9,12 +9,17 @@ delivers \delivPpoMacroBc\% (return \retPpoMacroBc{} vs.\ \retReactRetake), and 
 rule on average (seed means \seedsPpoMacroBc). Because all policies face identical missions we compare them
 \emph{paired by mission}. Averaged over seeds, BC+PPO improves on the rule by \pdiffPpoMacroBc{} $\pm$
 \pciPpoMacroBc{} per mission (95\% CI) and wins on \pbetterPpoMacroBc{} of 30 missions. This is borderline
-significant ($p\ppPpoMacroBc$, two-sided sign-flip permutation test).
+significant ($p\ppPpoMacroBc$, two-sided sign-flip permutation test), and the margin varies a lot by seed:
+seed~1 beats the rule by only about 122 per mission. Note also that the best entry in \cref{tab:eval} is
+\emph{not} our headline agent but the local-critic ablation (\retPpoMacroBcLocal{}, one seed). We keep the
+three-seed BC+PPO with a centralised critic as the headline because it was fixed before the ablations were
+run and is backed by three seeds; a single-seed ablation run is not enough to promote a different
+configuration (\cref{sec:ablations}).
 
 \textbf{Reinforcement learning, not imitation, produces the gain.} Behaviour cloning on its own reproduces
 the rule (\retBc{}, $p\ppBc$ vs.\ the rule). Fine-tuning that \emph{same} network with PPO improves it on
-every seed (\ftSeeds{} per mission), by \ftGain{} $\pm$ \ftCI{} overall: better on \ftBetter{} of \ftN{} paired
-missions, $p\ftP$.
+every seed (\ftSeeds{} per mission), by \ftGain{} $\pm$ \ftCI{} overall: better in \ftBetter{} of \ftN{} paired
+comparisons (3 seeds $\times$ \numEvalMissions{} missions), $p\ftP$.
 
 \begin{table}[t]
 \centering\scriptsize\setlength{\tabcolsep}{3pt}
@@ -87,7 +92,7 @@ baselines. The BC+PPO curve starts at the cloned rule and improves; DQN and REIN
 \label{fig:qtables}
 \end{figure}
 
-\subsection{Ablations}
+\subsection{Ablations}\label{sec:ablations}
 \Cref{fig:ablation} and the paired tests isolate each component on one seed. Removing the \emph{BC warm
 start} is by far the most damaging: PPO from scratch loses 1{,}500 per mission against the rule, compared
 with a gain of about 400 with the warm start. Removing the \emph{difference-reward credit} gives

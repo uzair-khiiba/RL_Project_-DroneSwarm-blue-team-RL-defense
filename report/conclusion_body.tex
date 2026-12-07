@@ -6,15 +6,16 @@ returns (MC) or a model (DP) reach rule-level play on a 24-state abstraction. On
 (SARSA, DQN) degrade, and policy gradients from scratch learn too slowly at a per-agent signal-to-noise
 ratio below 0.03.
 (2) \emph{RL is most useful as an improver, not a discoverer, here.} Warm-starting PPO from a cloned rule
-and fine-tuning it beat the starting point on every seed ($p\ftP$) and beat the best rule
-on all three seeds, with a learned, interpretable change: hold back recaptures that waste bandwidth.
+and fine-tuning it beat the starting point on every seed ($p\ftP$). It also beat the best rule
+on all three seeds, though only borderline significantly ($p\ppPpoMacroBc$), with a learned, interpretable change: hold back recaptures that waste bandwidth.
 (3) \emph{Not every textbook design choice helps.} A centralised critic, which we expected to matter
-most, made no measurable difference after warm-starting, and difference-reward credit had only a small
-effect.
+most, made no measurable difference after warm-starting (the local-critic ablation was in fact our best
+single run), and difference-reward credit had only a small effect within noise. The warm start is the
+ingredient that mattered.
 
 \textbf{Limitations.} One environment configuration was used for training. The ablations use one seed
 each. The improvement over the rule is consistent across seeds but only borderline significant at 30
-evaluation missions. The macro-actions fix the targeting heuristic, so the agent decides \emph{when} to
+evaluation missions, and one of the three robustness gains does not survive a Bonferroni correction. The macro-actions fix the targeting heuristic, so the agent decides \emph{when} to
 act but not \emph{whom} to target.
 
 \textbf{Future work.} (i) Learn the target with the factored head on top of a warm start. (ii) Give agents

@@ -29,9 +29,9 @@ surface. We study automated cyber defence of an 18-drone swarm in CybORG's Drone
 a local, partial view of the network. We frame the task as a cooperative partially observable
 multi-agent problem and work through the course methods in order: $k$-armed bandits over defence strategies,
 dynamic programming on a learned abstract model, Monte Carlo control, SARSA and Q-learning, Double DQN,
-REINFORCE, and PPO with a centralised critic. Learning from scratch is difficult because an individual
-defender's action changes the team reward by about 0.05 per step, while the reward noise has a standard
-deviation of about 3. Our main agent is therefore warm-started by behaviour cloning of a hand-written rule and
+REINFORCE, and PPO with a centralised critic. Learning from scratch is difficult because, in our measurements, the
+best and worst action of an individual defender change the expected 20-step return by at most 0.09, while
+that return has a standard deviation of about 3.2 (a signal-to-noise ratio below 0.03). Our main agent is therefore warm-started by behaviour cloning of a hand-written rule and
 fine-tuned with PPO, using difference-reward credit for successful recaptures. All agents are evaluated on \numEvalMissions{} unseen missions against six
 hand-written baselines and on four unseen scenario variations. \abstractResult{} We release code,
 reproducible experiments, a 3D Blender replay and an interactive dashboard of real recorded missions.
@@ -45,6 +45,11 @@ intercept, alter or drop traffic for the whole swarm, and malware can spread dro
 a network by hand is hard: defenders act with incomplete information, every defensive action has a cost
 (blocking a neighbour also blocks legitimate traffic), and an attack unfolds over hundreds of decisions.
 
+The problem belongs to the course's \emph{edge computing and resource-constrained systems} theme
+(Theme~C): every decision is made on board a drone from local information only, and the central trade-off
+is bandwidth. Recapturing a drone consumes the same radio links the mission data needs, and blocking traffic
+cuts them, so a good defender must spend a scarce communication budget where it pays off.
+
 We ask whether reinforcement learning (RL) can learn an effective, \emph{decentralised} defence policy for
 this setting, and how the methods taught in the course behave on it, from the simplest (bandits) to the
 most capable (actor-critic policy gradients). The study is entirely simulated: we use the open-source Cyber
@@ -53,8 +58,9 @@ Operations Research Gym (CybORG)~\cite{cyborg} and never touch real systems.
 \textbf{Contributions.} (i) An RL formulation of swarm defence with a parameter-shared policy for 18
 agents; (ii) a controlled comparison of eight learning methods spanning the course, all sharing one
 evaluation protocol; (iii) a diagnosis of \emph{why} learning from scratch fails here (a per-agent
-signal-to-noise ratio below 0.03) and a remedy combining behaviour cloning, a centralised critic and
-difference-reward credit, with ablations of each component; (iv) a behavioural
+signal-to-noise ratio below 0.03) and a remedy, a behaviour-cloning warm start for PPO; ablations show
+the warm start is the component that matters, while the centralised critic and difference-reward credit we
+also tried made no measurable difference; (iv) a behavioural
 analysis showing what the learned policy reacts to; (v) open tooling for visual inspection: a live 2D viewer,
 3D Blender renders and a web replay of real recorded missions.
 
