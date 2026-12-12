@@ -1,0 +1,43 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[dp s0] wall_s=12.1 iter=0 episodes=4 eps=1 ret_mean=-5.42e+03 ret_std=578 delivery=0.398 lost=0 mean_blue=13.7 vi_iterations=360
+[dp s0] wall_s=23.9 iter=1 episodes=8 eps=1 ret_mean=-5.44e+03 ret_std=1.36e+03 delivery=0.396 lost=0.25 mean_blue=13.1 vi_iterations=360
+[dp s0] wall_s=35.7 iter=2 episodes=12 eps=1 ret_mean=-4.78e+03 ret_std=260 delivery=0.469 lost=0 mean_blue=14.3 vi_iterations=360
+[dp s0] wall_s=47.2 iter=3 episodes=16 eps=1 ret_mean=-4.39e+03 ret_std=1.16e+03 delivery=0.512 lost=0 mean_blue=15.4 vi_iterations=360
+[dp s0] wall_s=58.3 iter=4 episodes=20 eps=1 ret_mean=-4.35e+03 ret_std=925 delivery=0.517 lost=0 mean_blue=15.3 vi_iterations=360
+[dp s0] wall_s=69.7 iter=5 episodes=24 eps=1 ret_mean=-3.91e+03 ret_std=845 delivery=0.565 lost=0 mean_blue=15.8 vi_iterations=360
+[dp s0] wall_s=80.5 iter=6 episodes=28 eps=1 ret_mean=-5e+03 ret_std=680 delivery=0.444 lost=0 mean_blue=14 vi_iterations=360
+[dp s0] wall_s=91.7 iter=7 episodes=32 eps=1 ret_mean=-4.33e+03 ret_std=479 delivery=0.519 lost=0 mean_blue=15.3 vi_iterations=360
+[dp s0] wall_s=103 iter=8 episodes=36 eps=1 ret_mean=-4.15e+03 ret_std=1.34e+03 delivery=0.539 lost=0 mean_blue=15.5 vi_iterations=360
+[dp s0] wall_s=114 iter=9 episodes=40 eps=1 ret_mean=-4.66e+03 ret_std=918 delivery=0.482 lost=0 mean_blue=14.4 vi_iterations=360
+[dp s0] wall_s=125 iter=10 episodes=44 eps=1 ret_mean=-4.22e+03 ret_std=760 delivery=0.531 lost=0 mean_blue=15.8 vi_iterations=360
+[dp s0] wall_s=136 iter=11 episodes=48 eps=1 ret_mean=-4.18e+03 ret_std=376 delivery=0.535 lost=0 mean_blue=15.6 vi_iterations=360
+[dp s0] wall_s=147 iter=12 episodes=52 eps=1 ret_mean=-5.15e+03 ret_std=1.82e+03 delivery=0.428 lost=0 mean_blue=13.7 vi_iterations=360
+[dp s0] wall_s=159 iter=13 episodes=56 eps=1 ret_mean=-4.02e+03 ret_std=743 delivery=0.554 lost=0 mean_blue=16 vi_iterations=360
+[dp s0] wall_s=170 iter=14 episodes=60 eps=1 ret_mean=-5.24e+03 ret_std=1.19e+03 delivery=0.418 lost=0 mean_blue=14 vi_iterations=360
+[dp s0] wall_s=181 iter=15 episodes=64 eps=1 ret_mean=-4.5e+03 ret_std=1.04e+03 delivery=0.5 lost=0 mean_blue=14.8 vi_iterations=360
+[dp s0] wall_s=192 iter=16 episodes=68 eps=1 ret_mean=-3.63e+03 ret_std=1.06e+03 delivery=0.596 lost=0 mean_blue=16.2 vi_iterations=360
+[dp s0] wall_s=203 iter=17 episodes=72 eps=1 ret_mean=-5.41e+03 ret_std=981 delivery=0.399 lost=0 mean_blue=13.5 vi_iterations=360
+[dp s0] wall_s=215 iter=18 episodes=76 eps=1 ret_mean=-3.7e+03 ret_std=631 delivery=0.589 lost=0 mean_blue=15.9 vi_iterations=360
+[dp s0] wall_s=226 iter=19 episodes=80 eps=1 ret_mean=-4.62e+03 ret_std=233 delivery=0.487 lost=0 mean_blue=14.9 vi_iterations=360
+[dp s0] wall_s=237 iter=20 episodes=84 eps=0 ret_mean=-3.58e+03 ret_std=1.61e+03 delivery=0.603 lost=0 mean_blue=15.4 vi_iterations=360
+[dp s0] wall_s=249 iter=21 episodes=88 eps=0 ret_mean=-2.64e+03 ret_std=455 delivery=0.706 lost=0 mean_blue=16.4 vi_iterations=360
+[dp s0] wall_s=262 iter=22 episodes=92 eps=0 ret_mean=-3.37e+03 ret_std=1.68e+03 delivery=0.625 lost=0 mean_blue=15.3 vi_iterations=360
+[dp s0] wall_s=273 iter=23 episodes=96 eps=0 ret_mean=-3.87e+03 ret_std=297 delivery=0.57 lost=0 mean_blue=15.5 vi_iterations=360
+[dp s0] wall_s=285 iter=24 episodes=100 eps=0 ret_mean=-3.61e+03 ret_std=1.4e+03 delivery=0.599 lost=0 mean_blue=15.5 vi_iterations=360
+[dp s0] wall_s=296 iter=25 episodes=104 eps=0 ret_mean=-3.71e+03 ret_std=1.12e+03 delivery=0.587 lost=0 mean_blue=15.6 vi_iterations=360
+[dp s0] wall_s=308 iter=26 episodes=108 eps=0 ret_mean=-2.73e+03 ret_std=594 delivery=0.697 lost=0 mean_blue=16.5 vi_iterations=360
+[dp s0] wall_s=320 iter=27 episodes=112 eps=0 ret_mean=-2.85e+03 ret_std=982 delivery=0.684 lost=0 mean_blue=16.2 vi_iterations=360
+[dp s0] wall_s=332 iter=28 episodes=116 eps=0 ret_mean=-3.14e+03 ret_std=418 delivery=0.651 lost=0 mean_blue=16.1 vi_iterations=360
+[dp s0] wall_s=344 iter=29 episodes=120 eps=0 ret_mean=-2.72e+03 ret_std=629 delivery=0.698 lost=0 mean_blue=16.2 vi_iterations=360
+[dp s0] wall_s=356 iter=30 episodes=124 eps=0 ret_mean=-3.64e+03 ret_std=702 delivery=0.595 lost=0 mean_blue=15.8 vi_iterations=360
+[dp s0] wall_s=368 iter=31 episodes=128 eps=0 ret_mean=-2.98e+03 ret_std=1.06e+03 delivery=0.668 lost=0 mean_blue=16.2 vi_iterations=360
+[dp s0] wall_s=379 iter=32 episodes=132 eps=0 ret_mean=-3.7e+03 ret_std=860 delivery=0.589 lost=0 mean_blue=16 vi_iterations=360
+[dp s0] wall_s=391 iter=33 episodes=136 eps=0 ret_mean=-3.14e+03 ret_std=1.77e+03 delivery=0.651 lost=0 mean_blue=16 vi_iterations=360
+[dp s0] wall_s=403 iter=34 episodes=140 eps=0 ret_mean=-1.94e+03 ret_std=453 delivery=0.784 lost=0 mean_blue=17.1 vi_iterations=360
+[dp s0] wall_s=415 iter=35 episodes=144 eps=0 ret_mean=-4.34e+03 ret_std=888 delivery=0.518 lost=0 mean_blue=15 vi_iterations=360
+[dp s0] wall_s=426 iter=36 episodes=148 eps=0 ret_mean=-2.84e+03 ret_std=1.06e+03 delivery=0.685 lost=0 mean_blue=16.6 vi_iterations=360
+[dp s0] wall_s=438 iter=37 episodes=152 eps=0 ret_mean=-2.74e+03 ret_std=849 delivery=0.696 lost=0 mean_blue=16.5 vi_iterations=360
+[dp s0] wall_s=450 iter=38 episodes=156 eps=0 ret_mean=-3.92e+03 ret_std=1.23e+03 delivery=0.564 lost=0 mean_blue=14.8 vi_iterations=360
+[dp s0] wall_s=462 iter=39 episodes=160 eps=0 ret_mean=-3.43e+03 ret_std=731 delivery=0.619 lost=0 mean_blue=15.5 vi_iterations=360

@@ -1,0 +1,350 @@
+<!-- ===================== PART 4 · RESULTS ===================== -->
+
+<!-- LEARNING CURVES -->
+<section class="slide" id="curves" data-part="4 · Results" data-title="Learning curves">
+  <div class="sec rv" style="--i:0"><span class="part">4 · Results</span> · training logs</div>
+  <h2 class="rv" style="--i:1">Whole-return methods climb; one-step TD and from-scratch deep RL don't</h2>
+  <div class="body">
+    <div class="paper pop" style="--i:2;height:590px"><img src="../figures/fig03_learning_curves.png" alt="Learning curves of every learner"></div>
+  </div>
+  <div class="notes">Left: DP and MC climb to rule level; SARSA and Q-learning swing. Right: DQN gets worse as exploration decays, REINFORCE at 1e-3 collapses to Sleep, and BC+PPO (3 seeds, shaded range) starts at the cloned rule and improves. Drawn directly from each run's log.csv.</div>
+</section>
+
+<!-- DIAGNOSTICS -->
+<section class="slide" id="diagnostics" data-part="4 · Results" data-title="Training diagnostics and one mission">
+  <div class="sec rv" style="--i:0"><span class="part">4 · Results</span> · inside training, and inside one mission</div>
+  <h2 class="rv" style="--i:1">Stable PPO updates, and what a mission looks like for each defender</h2>
+  <div class="body">
+    <div class="paper pop" style="--i:2;height:270px"><img src="../figures/fig10_pg_diagnostics.png" alt="Policy-gradient diagnostics: entropy, critic loss, approximate KL, clip fraction"></div>
+    <div class="paper pop" style="--i:3;height:350px;margin-top:14px"><img src="../figures/fig09_timelines.png" alt="Drones defended and seized over one unseen mission"></div>
+  </div>
+  <div class="notes">Top: REINFORCE at 1e-3 loses all entropy by ~40 episodes (collapse to Sleep); PPO on raw actions has high KL and clip fraction (unstable); BC+PPO keeps low entropy (it starts from a confident cloned policy), small KL and low clip fraction. Bottom: one unseen mission (seed 10,000,000): with no defence the swarm is lost at step 390; BC+PPO keeps 15–18 drones defended. This is one mission, not an average.</div>
+</section>
+
+<!-- SNR -->
+<section class="slide" id="snr" data-part="4 · Results" data-title="The key insight: signal vs noise">
+  <div class="sec rv" style="--i:0"><span class="part">4 · Results</span> · why learning from scratch fails · <span class="mono">scripts/diagnose_signal.py</span></div>
+  <h2 class="rv" style="--i:1">One defender's choice is almost invisible in the shared reward</h2>
+  <div class="body">
+    <div class="snr">
+      <div class="rv" style="--i:2"><div class="lab"><span>Noise: spread of the 20-step return after any action</span><b class="num">σ ≈ 3.2</b></div><div class="noise"></div></div>
+      <div class="rv" style="--i:3"><div class="lab"><span>Signal: best action's mean minus worst action's mean</span><b class="num blue">≤ 0.09</b></div><div class="signal"><i></i></div></div>
+    </div>
+    <div class="eq rv" style="--i:4;margin-top:22px;text-align:center">\[\mathrm{SNR}=\frac{\max_a \bar G(a)-\min_a \bar G(a)}{\sigma_G}\le\frac{0.09}{3.2}<0.03\]</div>
+    <div class="g3" style="margin-top:22px">
+      <div class="card tint-red rv" style="--i:5"><h3 class="red">One-step TD fails</h3><p>A retake's bandwidth cost is <b>immediate</b>; its benefit is delayed and shared, so DQN and SARSA drift to passive play.</p></div>
+      <div class="card tint-green rv" style="--i:6"><h3 class="green">MC and DP cope</h3><p>Whole returns and a solved model do not suffer from the one-step bias.</p></div>
+      <div class="card tint-amber rv" style="--i:7"><h3 class="amber">Policy gradients need data</h3><p>Unbiased, but at SNR &lt; 0.03 they need far more missions than our budget. Hence: <b>start from the rule</b>.</p></div>
+    </div>
+  </div>
+  <div class="notes">The most important slide. Measured over 8 missions under a uniformly random macro policy: for each situation and action, the 20-step discounted (scaled) return that followed. In the two common situations ("malicious traffic seen", 11k samples; "all quiet", 52k) the action means differed by at most 0.09, against σ ≈ 3.2. The cost of a recapture is paid now by one agent; the benefit arrives later and is shared by 18. That one fact explains the whole ladder.</div>
+</section>
+
+<!-- SETUP -->
+<section class="slide" id="setup" data-part="4 · Results" data-title="Experimental setup">
+  <div class="sec rv" style="--i:0"><span class="part">4 · Results</span> · experimental setup · <span class="mono">scripts/evaluate.py</span></div>
+  <h2 class="rv" style="--i:1">Same unseen missions for every policy, paired statistics, several kinds of experiment</h2>
+  <div class="body">
+    <div class="g3">
+      <div class="card rv" style="--i:2"><h3 class="blue">Protocol</h3><ul class="clean small" style="gap:7px">
+        <li><b>30 unseen mission seeds</b> (≥ 10,000,000), the same seeds for every policy</li>
+        <li><b>19 policies</b>: 6 baselines, the course learners, BC, BC+PPO and ablations</li>
+        <li>main agent: <b>3 training seeds</b>, each evaluated on the same 30 missions</li></ul></div>
+      <div class="card rv" style="--i:3"><h3 class="green">Metrics</h3><ul class="clean small g" style="gap:7px">
+        <li class="g"><b>return</b> (CybORG team reward, 0 is perfect)</li>
+        <li class="g"><b>% of mission data delivered</b></li>
+        <li class="g">drones still defended / seized, <b>swarm-lost rate</b></li></ul></div>
+      <div class="card rv" style="--i:4"><h3 class="amber">Statistics</h3><ul class="clean small" style="gap:7px">
+        <li class="a">mean ± <b>95% confidence interval</b></li>
+        <li class="a"><b>paired</b> sign-flip permutation test (2·10⁵ permutations), mission by mission</li>
+        <li class="a"><b>Bonferroni</b> correction for the 4 robustness tests (0.05 / 4 = 0.0125)</li></ul></div>
+    </div>
+    <table class="t17 tight rv" style="--i:5;margin-top:24px">
+      <tr><th>Experiment type (from the brief)</th><th>What we ran</th></tr>
+      <tr><td>Compare with random / rule-based baselines</td><td>6 baselines, best rule React+Retake <a class="goto" data-to="results">→ slide</a></td></tr>
+      <tr><td>Compare RL algorithms / design alternatives</td><td>9 learners; macro vs raw actions; warm start vs scratch; central vs local critic <a class="goto" data-to="ablations">→ slide</a></td></tr>
+      <tr><td>Hyperparameters and reward components</td><td>REINFORCE lr 10⁻³ vs 10⁻⁴; credit bonus on/off <a class="goto" data-to="ablations">→ slide</a></td></tr>
+      <tr><td>Unseen conditions / difficulty levels</td><td>low attack, attack ×2, infected start, short radio range (16 missions each) <a class="goto" data-to="robustness">→ slide</a></td></tr>
+    </table>
+  </div>
+  <div class="notes">"Same seeds" means every policy starts from the same seed and initial conditions; once the defenders act differently, the missions diverge (the attacker reacts to the state). Pairing by seed still removes most of the between-mission variance. Exact replays also need PYTHONHASHSEED fixed (CybORG uses Python's hash order).</div>
+</section>
+
+<!-- HEADLINE -->
+<section class="slide" id="headline" data-part="4 · Results" data-title="Headline result">
+  <div class="sec rv" style="--i:0"><span class="part">4 · Results</span> · headline · 30 unseen missions, same seeds for every policy</div>
+  <h2 class="rv" style="--i:1">RL improves on what it imitated, on every seed (p &lt; 0.001)</h2>
+  <div class="body">
+    <div class="g3" style="gap:50px">
+      <div class="stat pop" style="--i:2"><div class="n blue num"><span class="count" data-to="67">0</span>%</div><div class="l">data delivered · <b class="ink">BC + PPO</b> (3 seeds)</div></div>
+      <div class="stat pop" style="--i:3"><div class="n amber num"><span class="count" data-to="63">0</span>%</div><div class="l">best hand-written rule (React+Retake)</div></div>
+      <div class="stat pop" style="--i:4"><div class="n red num"><span class="count" data-to="8">0</span>%</div><div class="l">no defence · swarm lost in 77% of missions</div></div>
+    </div>
+    <div class="g2" style="margin-top:44px">
+      <div class="card tint-green rv" style="--i:5"><h3><span class="green">+617</span> per mission vs its own imitation start</h3><p>Better on all 3 seeds (+978 / +362 / +513), on 23 of 30 missions, <b>p &lt; 0.001</b>. The gain comes from RL, not from copying.</p></div>
+      <div class="card tint-blue rv" style="--i:6"><h3><span class="blue">+389</span> per mission vs the best rule</h3><p>All 3 seeds better (+492 / +122 / +556), 20 of 30 missions; <b>p = 0.058</b>: borderline, and we report it as such.</p></div>
+    </div>
+    <p class="rv xs muted" style="--i:7;margin-top:16px">Returns: BC+PPO −2,956 ± 188 · React+Retake −3,346 ± 377 · BC only −3,574 ± 210 · Sleep −8,300 ± 142 (mean ± 95% CI). No mission lost by BC+PPO.</p>
+  </div>
+  <div class="notes">Paired tests: every policy faces the same 30 seeds, so we compare mission by mission (sign-flip permutation test). Lead with the solid claims: <b>+617 over imitation (p &lt; 0.001)</b> and the robustness results. Be upfront that "beats the rule" at p = 0.058 is borderline. Behaviour cloning alone does not beat the rule (−3,574, p = 0.270).</div>
+</section>
+
+<!-- RESULTS TABLE -->
+<section class="slide" id="results" data-part="4 · Results" data-title="All results (table)">
+  <div class="sec rv" style="--i:0"><span class="part">4 · Results</span> · held-out evaluation · 30 unseen missions</div>
+  <h2 class="rv" style="--i:1">Every policy on the same missions</h2>
+  <div class="body top">
+    <div class="g2 rv" style="--i:2;gap:40px;align-items:start">
+      <table class="tight" style="font-size:16.5px">
+        <tr><th>Policy</th><th class="n">Return ± 95% CI</th><th class="n">Delivered</th><th class="n">Lost</th></tr>
+        <tr class="sub"><td colspan="4">Hand-written baselines</td></tr>
+        <tr><td>Sleep (no defence)</td><td class="n">−8,300 ± 142</td><td class="n">7.8%</td><td class="n">77%</td></tr>
+        <tr><td>Random (raw)</td><td class="n">−8,457 ± 62</td><td class="n">6.0%</td><td class="n">7%</td></tr>
+        <tr><td>Always Remove</td><td class="n">−7,330 ± 227</td><td class="n">18.6%</td><td class="n">0%</td></tr>
+        <tr><td>React+Block</td><td class="n">−8,321 ± 75</td><td class="n">7.5%</td><td class="n">7%</td></tr>
+        <tr><td>Patrol</td><td class="n">−6,581 ± 280</td><td class="n">26.9%</td><td class="n">13%</td></tr>
+        <tr><td><b class="amber">React+Retake (best rule)</b></td><td class="n">−3,346 ± 377</td><td class="n">62.8%</td><td class="n">0%</td></tr>
+        <tr class="sub"><td colspan="4">Our agent</td></tr>
+        <tr class="hl"><td>BC + PPO (3 seeds)</td><td class="n">−2,956 ± 188</td><td class="n">67.2%</td><td class="n">0%</td></tr>
+      </table>
+      <table class="tight" style="font-size:16.5px">
+        <tr><th>Policy</th><th class="n">Return ± 95% CI</th><th class="n">Delivered</th><th class="n">Lost</th></tr>
+        <tr class="sub"><td colspan="4">Course learners</td></tr>
+        <tr><td>Value iteration (DP)</td><td class="n">−3,608 ± 326</td><td class="n">59.9%</td><td class="n">0%</td></tr>
+        <tr><td>MC control</td><td class="n">−3,360 ± 376</td><td class="n">62.7%</td><td class="n">0%</td></tr>
+        <tr><td>SARSA</td><td class="n">−4,527 ± 587</td><td class="n">49.7%</td><td class="n">7%</td></tr>
+        <tr><td>Q-learning</td><td class="n">−3,686 ± 460</td><td class="n">59.0%</td><td class="n">0%</td></tr>
+        <tr><td>Double DQN</td><td class="n">−7,231 ± 311</td><td class="n">19.7%</td><td class="n">3%</td></tr>
+        <tr><td>REINFORCE (lr 10⁻³)</td><td class="n">−8,300 ± 142</td><td class="n">7.8%</td><td class="n">77%</td></tr>
+        <tr><td>REINFORCE (lr 10⁻⁴)</td><td class="n">−5,187 ± 366</td><td class="n">42.4%</td><td class="n">0%</td></tr>
+        <tr><td>PPO scratch (raw)</td><td class="n">−8,089 ± 82</td><td class="n">10.1%</td><td class="n">3%</td></tr>
+        <tr><td>PPO scratch (macro)</td><td class="n">−4,850 ± 479</td><td class="n">46.1%</td><td class="n">0%</td></tr>
+        <tr class="sub"><td colspan="4">Imitation and ablations</td></tr>
+        <tr><td>Behaviour cloning (3 seeds)</td><td class="n">−3,574 ± 210</td><td class="n">60.3%</td><td class="n">0%</td></tr>
+        <tr><td>BC+PPO, no credit</td><td class="n">−3,027 ± 257</td><td class="n">66.4%</td><td class="n">0%</td></tr>
+        <tr><td>BC+PPO, local critic (1 seed)</td><td class="n">−2,803 ± 258</td><td class="n">68.9%</td><td class="n">0%</td></tr>
+      </table>
+    </div>
+    <p class="rv xs muted" style="--i:3;margin-top:12px">Lost = share of missions where every defender was evicted. 3-seed rows: each seed evaluated on the same 30 missions.</p>
+  </div>
+  <div class="notes">The same numbers as Table 1 of the report. The local-critic ablation has the single best return, but it is <b>one seed</b> (30 missions) while our main agent is the mean of 3 seeds; seed 0 of the main agent scored −2,854, and its seeds range from −2,790 to −3,224. The difference is within noise.</div>
+</section>
+
+<!-- RESULTS FIGURE -->
+<section class="slide" id="resultsfig" data-part="4 · Results" data-title="All results (figure)">
+  <div class="sec rv" style="--i:0"><span class="part">4 · Results</span> · held-out evaluation · all 19 policies</div>
+  <h2 class="rv" style="--i:1">Return, data delivered, and drones kept under blue control</h2>
+  <div class="body">
+    <div class="paper pop" style="--i:2;height:520px"><img src="../figures/fig06_evaluation.png" alt="Evaluation of all policies with 95% confidence intervals"></div>
+  </div>
+  <div class="notes">Error bars are 95% confidence intervals. The BC+PPO variants are all above the rule; PPO from scratch and DQN are far below it.</div>
+</section>
+
+<!-- BEHAVIOUR -->
+<section class="slide" id="behaviour" data-part="4 · Results" data-title="What it learned (non-fixed behaviour)">
+  <div class="sec rv" style="--i:0"><span class="part">4 · Results</span> · evidence of learned, state-dependent behaviour · <span class="mono">scripts/analyze_behaviour.py</span></div>
+  <h2 class="rv" style="--i:1">It learned to hold back recaptures that waste bandwidth</h2>
+  <div class="body">
+    <div class="g2" style="gap:64px">
+      <div>
+        <h3 class="rv amber" style="--i:2;margin-bottom:14px">Rule · when malicious traffic is seen</h3>
+        <div class="bars">
+          <div class="bar rv" style="--i:3;grid-template-columns:130px 1fr 90px"><span>Retake</span><div class="t"><i style="--w:100%;--c:var(--amber)"></i></div><span class="v num">100%</span></div>
+          <div class="bar rv" style="--i:4;grid-template-columns:130px 1fr 90px"><span>Remove</span><div class="t"><i style="--w:0%"></i></div><span class="v num muted">0%</span></div>
+          <div class="bar rv" style="--i:5;grid-template-columns:130px 1fr 90px"><span>Sleep</span><div class="t"><i style="--w:0%"></i></div><span class="v num muted">0%</span></div>
+        </div>
+      </div>
+      <div>
+        <h3 class="rv blue" style="--i:2;margin-bottom:14px">RL agent · same situation</h3>
+        <div class="bars">
+          <div class="bar rv" style="--i:6;grid-template-columns:130px 1fr 90px"><span>Retake</span><div class="t"><i style="--w:70.4%"></i></div><span class="v num blue">70.4%</span></div>
+          <div class="bar rv" style="--i:7;grid-template-columns:130px 1fr 90px"><span>Remove</span><div class="t"><i style="--w:15.1%"></i></div><span class="v num blue">15.1%</span></div>
+          <div class="bar rv" style="--i:8;grid-template-columns:130px 1fr 90px"><span>Sleep</span><div class="t"><i style="--w:12.6%"></i></div><span class="v num blue">12.6%</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="g4" style="margin-top:38px">
+      <div class="card rv" style="--i:9"><p><b>Situation-dependent:</b> own drone infected → Remove 90%; all quiet → Remove 91%. Not a fixed sequence.</p></div>
+      <div class="card rv" style="--i:10"><p><b>Different from its teacher:</b> purges or sleeps instead in about <b>28%</b> of these cases, saving bandwidth.</p></div>
+      <div class="card rv" style="--i:11"><p><b>Targets real alerts:</b> 59.5% of its retakes hit a flagged drone, vs 3.7% by chance.</p></div>
+      <div class="card rv" style="--i:12"><p><b>DQN, in contrast:</b> only 24% of its retakes hit a flagged drone.</p></div>
+    </div>
+  </div>
+  <div class="notes">This is the brief's "evidence that the policy has learned useful behaviour rather than a fixed sequence". P(action | situation) on unseen missions, from <code>results/analysis/behaviour.json</code> (main agent seed 1). The remaining 1.8% is Allow. The agent changed exactly the rule's weakness: over-eager recaptures.</div>
+</section>
+
+<!-- ROBUSTNESS -->
+<section class="slide" id="robustness" data-part="4 · Results" data-title="Robustness to unseen conditions">
+  <div class="sec rv" style="--i:0"><span class="part">4 · Results</span> · robustness · conditions never seen in training</div>
+  <h2 class="rv" style="--i:1">Best policy in all 4 unseen scenarios; the harder it gets, the bigger the gain</h2>
+  <div class="body">
+    <table class="rv" style="--i:2">
+      <tr><th>Unseen scenario</th><th>What changes</th><th class="n">Rule return</th><th class="n">RL return</th><th class="n">Gain</th><th class="n">p</th><th class="n">Delivered: rule → RL</th></tr>
+      <tr><td>Default (trained on)</td><td class="muted">Trojan 0.05, range 30</td><td class="n">−3,346</td><td class="n">−2,956</td><td class="n">+389</td><td class="n muted">0.058</td><td class="n">62.8% → <b class="blue">67.2%</b></td></tr>
+      <tr><td>Low attack</td><td class="muted">Trojan rate 0.02</td><td class="n">−1,826</td><td class="n">−1,713</td><td class="n">+114</td><td class="n muted">0.51</td><td class="n">79.7% → <b class="blue">81.0%</b></td></tr>
+      <tr class="hl"><td>Attack × 2</td><td style="color:var(--muted);font-weight:400">Trojan rate 0.10</td><td class="n">−5,590</td><td class="n">−4,701</td><td class="n">+889</td><td class="n">0.010</td><td class="n">37.9% → 47.8%</td></tr>
+      <tr class="hl"><td>Infected start</td><td style="color:var(--muted);font-weight:400">3 drones hacked at t = 0</td><td class="n">−4,095</td><td class="n">−2,981</td><td class="n">+1,114</td><td class="n">0.002</td><td class="n">54.5% → 66.9%</td></tr>
+      <tr><td>Short range</td><td class="muted">radio range 20 (was 30)</td><td class="n">−5,953</td><td class="n">−5,419</td><td class="n">+534</td><td class="n muted">0.040*</td><td class="n">33.9% → <b class="blue">39.8%</b></td></tr>
+    </table>
+    <p class="rv small muted" style="--i:3;margin-top:24px">16 unseen missions per scenario, paired by seed. <b class="blue">Highlighted:</b> significant after Bonferroni correction for 4 tests (p &lt; 0.0125). *Short range is a trend, not significant after correction. With few attacks there is little to defend, so everyone ties.</p>
+  </div>
+  <div class="notes">Trained on the default scenario only. BC+PPO has the highest delivery in every column. Significant in 2 of 4 after the Bonferroni correction (threshold 0.05/4 = 0.0125). Holding back recaptures matters most when the attacker is busiest.</div>
+</section>
+
+<!-- ABLATIONS -->
+<section class="slide" id="ablations" data-part="4 · Results" data-title="Ablations and design choices">
+  <div class="sec rv" style="--i:0"><span class="part">4 · Results</span> · ablations · remove one ingredient at a time</div>
+  <h2 class="rv" style="--i:1">The warm start matters most; the centralised critic and credit bonus did not</h2>
+  <div class="body">
+    <div class="bars">
+      <div class="bar rv" style="--i:2"><span>Full BC + PPO (seed 0)</span><div class="t"><i style="--w:68.3%"></i></div><span class="v num blue">68.3%</span></div>
+      <div class="bar rv" style="--i:3"><span>Local critic (no CTDE)</span><div class="t"><i style="--w:68.9%;--c:var(--green)"></i></div><span class="v num green">68.9%</span></div>
+      <div class="bar rv" style="--i:4"><span>No credit bonus</span><div class="t"><i style="--w:66.4%;--c:var(--pink)"></i></div><span class="v num pink">66.4%</span></div>
+      <div class="bar rv" style="--i:5"><span>No warm start</span><div class="t"><i style="--w:46.1%;--c:var(--amber)"></i></div><span class="v num amber">46.1%</span></div>
+      <div class="bar rv" style="--i:6"><span>No warm start, raw actions</span><div class="t"><i style="--w:10.1%;--c:var(--red)"></i></div><span class="v num red">10.1%</span></div>
+    </div>
+    <div class="g3" style="margin-top:30px">
+      <div class="card rv" style="--i:7"><h3>Warm start</h3><p>−2,854 with it vs −4,850 without (seed 0): the one <b>large, clear</b> effect.</p></div>
+      <div class="card rv" style="--i:8"><h3>Critic and credit</h3><p>Differences of 1–2 points, <b>one seed each</b>: within noise. We report them as found: honest negative results.</p></div>
+      <div class="card rv" style="--i:9"><h3>Action space</h3><p>Macro vs raw (both from scratch): 46.1% vs 10.1%. Raw PPO wastes moves on blocks.</p></div>
+    </div>
+  </div>
+  <div class="notes">Data delivered on 30 unseen missions, seed 0 of each variant (compute limit). The reward-component study is the credit ablation; the hyperparameter study is REINFORCE's learning rate. Why the local critic may not hurt: the critic only shapes advantages, and the warm-started policy already acts sensibly, so the extra state adds little.</div>
+</section>
+
+<!-- DEMO -->
+<section class="slide" id="demo" data-part="4 · Results" data-title="Demo">
+  <div class="sec rv" style="--i:0"><span class="part">4 · Results</span> · demonstration · one recorded unseen mission, same attacker seed on both sides</div>
+  <div class="row" style="flex:1;min-height:0;gap:28px;margin-top:6px">
+    <div class="vidwrap rv" style="--i:1;flex:1">
+      <video src="../media/film_no_defence_vs_rl.mp4" controls muted playsinline preload="metadata" data-autoplay></video>
+    </div>
+    <div class="stack rv" style="--i:2;flex:0 0 380px;align-content:center">
+      <div class="card"><h3>In the film</h3><p><b>Left:</b> no defence, swarm lost at step 390. <b>Right:</b> our BC+PPO defenders; green beams are recaptures.</p></div>
+      <div class="card"><h3>Live, on any unseen seed</h3>
+        <div class="cmd" style="font-size:13px;margin-top:6px">python scripts/watch.py \
+  --policy ppo_macro_bc/seed1 \
+  --seed 10000000</div>
+        <p class="xs" style="margin-top:8px">Space pause · → step · +/− speed · q quit. Any seed ≥ 10,000,000 is unseen. Prefix <span class="mono">PYTHONHASHSEED=0</span> to make runs repeatable.</p></div>
+      <p class="xs muted">Second film (vs the rule): <span class="mono">media/film_rule_vs_rl.mp4</span></p>
+    </div>
+  </div>
+  <div class="notes">If asked whether it is real: run the live viewer. This mission shows the effect clearly; the closing card in the film shows the honest 30-mission averages. Compare: <code>--policy sleep</code> (no defence) and <code>--policy react_retake</code> (the rule) on the same seed.</div>
+</section>
+
+<!-- ===================== PART 5 · WRAP-UP ===================== -->
+
+<!-- LIMITATIONS -->
+<section class="slide" id="limits" data-part="5 · Wrap-up" data-title="Failure cases and limitations">
+  <div class="sec rv" style="--i:0"><span class="part">5 · Wrap-up</span> · failure cases and limitations</div>
+  <h2 class="rv" style="--i:1">What didn't work, and what we would not claim</h2>
+  <div class="body">
+    <div class="g3">
+      <div class="card tint-red rv" style="--i:2"><h3 class="red">Failure cases</h3><ul class="clean small" style="gap:8px">
+        <li class="r"><b>Double DQN</b> degrades as exploration decays (one-step bias)</li>
+        <li class="r"><b>REINFORCE</b> at lr 10⁻³ collapses to "always Sleep"</li>
+        <li class="r"><b>Raw 56 actions</b>: PPO wastes moves on blocks (10.1%)</li>
+        <li class="r">Our agent still loses <b>about a third</b> of the data; short radio range drops it to 39.8%</li></ul></div>
+      <div class="card tint-amber rv" style="--i:3"><h3 class="amber">Evidence limits</h3><ul class="clean small" style="gap:8px">
+        <li class="a">"Beats the rule" is <b>borderline</b> (p = 0.058) at 30 missions</li>
+        <li class="a">Ablations use <b>1 seed</b> each; tabular and DQN 1 seed</li>
+        <li class="a">Trained on <b>one</b> scenario; robustness 16 missions each</li>
+        <li class="a">Not comparable with the CAGE-3 leaderboard (it ignores the swarm-lost penalty)</li></ul></div>
+      <div class="card tint-violet rv" style="--i:4"><h3 class="violet">Modelling limits</h3><ul class="clean small" style="gap:8px">
+        <li class="v"><b>Fixed</b> scripted attacker; a real one adapts</li>
+        <li class="v">Macros fix <b>whom</b> to target; no memory (feed-forward)</li>
+        <li class="v">Network input sized for <b>18 drones</b>: other sizes need retraining</li>
+        <li class="v">Simulation only: a <b>sim-to-real</b> gap remains</li></ul></div>
+    </div>
+  </div>
+  <div class="notes">Saying this ourselves shows maturity. Each failure has an explanation from the signal-to-noise insight. Reproducibility detail: CybORG missions repeat exactly only with PYTHONHASHSEED fixed, and the neural policies sample actions during evaluation, so a re-run gives close but not identical numbers.</div>
+</section>
+
+<!-- BRIEF MAP -->
+<section class="slide" id="briefmap" data-part="5 · Wrap-up" data-title="Project brief checklist">
+  <div class="sec rv" style="--i:0"><span class="part">5 · Wrap-up</span> · every item of the project brief, and where we covered it (click to jump)</div>
+  <h2 class="rv" style="--i:1">Project brief checklist</h2>
+  <div class="body top">
+    <div class="g2 rv" style="--i:2;gap:36px;align-items:start">
+      <table class="tight" style="font-size:16.5px">
+        <tr><th>Brief requirement</th><th>Slides</th></tr>
+        <tr><td>Real-world problem and significance</td><td><a class="goto" data-to="motivation"></a> · <a class="goto" data-to="usecase"></a></td></tr>
+        <tr><td>Limits of existing approaches</td><td><a class="goto" data-to="whyrl"></a></td></tr>
+        <tr><td>Why RL, not a rule or supervised model</td><td><a class="goto" data-to="whyrl"></a> · <a class="goto" data-to="snr"></a></td></tr>
+        <tr><td>Specific objective</td><td><a class="goto" data-to="problem"></a> · <a class="goto" data-to="whyrl"></a></td></tr>
+        <tr><td>State / observation space</td><td><a class="goto" data-to="obs108"></a> · <a class="goto" data-to="ids"></a> · <a class="goto" data-to="feat136"></a></td></tr>
+        <tr><td>Action space</td><td><a class="goto" data-to="actions"></a></td></tr>
+        <tr><td>Reward function and trade-offs</td><td><a class="goto" data-to="reward"></a> · <a class="goto" data-to="datapath"></a></td></tr>
+        <tr><td>Environment dynamics</td><td><a class="goto" data-to="onestep"></a> · <a class="goto" data-to="loop"></a></td></tr>
+        <tr><td>Episode termination</td><td><a class="goto" data-to="reward"></a></td></tr>
+        <tr><td>Performance measures</td><td><a class="goto" data-to="setup"></a></td></tr>
+        <tr><td>Environment and design choices</td><td><a class="goto" data-to="env"></a> · <a class="goto" data-to="decpomdp"></a></td></tr>
+      </table>
+      <table class="tight" style="font-size:16.5px">
+        <tr><th>Brief requirement</th><th>Slides</th></tr>
+        <tr><td>Algorithm and implementation details</td><td><a class="goto" data-to="bandit"></a>–<a class="goto" data-to="bcppo"></a></td></tr>
+        <tr><td>Training procedure with logging</td><td><a class="goto" data-to="training"></a> · <a class="goto" data-to="curves"></a> · <a class="goto" data-to="diagnostics"></a></td></tr>
+        <tr><td>Demonstration of the trained policy</td><td><a class="goto" data-to="demo"></a></td></tr>
+        <tr><td>Learned behaviour, not a fixed sequence</td><td><a class="goto" data-to="behaviour"></a></td></tr>
+        <tr><td>Baselines: random and rule-based</td><td><a class="goto" data-to="baselines"></a> · <a class="goto" data-to="results"></a></td></tr>
+        <tr><td>Two RL algorithms / design alternatives</td><td><a class="goto" data-to="ladder"></a> · <a class="goto" data-to="ablations"></a></td></tr>
+        <tr><td>Hyperparameters, reward components</td><td><a class="goto" data-to="reinforce"></a> · <a class="goto" data-to="ablations"></a></td></tr>
+        <tr><td>Unseen conditions / difficulty levels</td><td><a class="goto" data-to="robustness"></a></td></tr>
+        <tr><td>Multiple runs and variability</td><td><a class="goto" data-to="setup"></a> · <a class="goto" data-to="headline"></a></td></tr>
+        <tr><td>Limitations and failure cases</td><td><a class="goto" data-to="limits"></a></td></tr>
+        <tr><td>Conclusion and future work</td><td><a class="goto" data-to="conclusion"></a></td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="notes">A map from the course brief to the deck, so the examiner can check coverage. Every number is a link to the slide.</div>
+</section>
+
+<!-- CONCLUSION -->
+<section class="slide" id="conclusion" data-part="5 · Wrap-up" data-title="Conclusion and future work">
+  <div class="sec rv" style="--i:0"><span class="part">5 · Wrap-up</span> · conclusion</div>
+  <div class="body">
+    <p class="big-quote rv" style="--i:1">Learning from scratch failed, so we <em>measured why</em>: one defender's action is almost invisible in a shared reward. That diagnosis led to a fix, <em>imitate, then improve with RL</em>, which gained +617 per mission over its starting point, was the best policy in every unseen condition, and learned behaviour we can explain.</p>
+    <div class="row rv" style="--i:2;margin-top:40px;gap:70px">
+      <div class="stat"><div class="n green num" style="font-size:66px">+617</div><div class="l">RL over imitation, p &lt; 0.001</div></div>
+      <div class="stat"><div class="n amber num" style="font-size:66px">4 / 4</div><div class="l">unseen scenarios, best policy</div></div>
+      <div class="stat"><div class="n blue num" style="font-size:66px">67%</div><div class="l">delivered · rule 63% · none 8%</div></div>
+      <div class="stat"><div class="n num" style="font-size:66px">0.058</div><div class="l">vs the rule: borderline</div></div>
+    </div>
+    <div class="card rv" style="--i:3;margin-top:36px"><h3>Future work</h3><p>Learn <b>whom</b> to target (not only when) · memory (recurrent policy) for partial observability · messages between drones · graph policies for any swarm size · an adaptive attacker (self-play) · tests on real drone hardware.</p></div>
+  </div>
+  <div class="notes">End on the four numbers, the last one honest. The reusable recipe: formulate → measure the learning signal → warm-start from the existing rule → RL fine-tune → paired, robust evaluation. The same structure appears in IoT, vehicle networks and power grids: a costly action that helps later, and a protective action that also hurts your own connectivity.</div>
+</section>
+
+<!-- Q&A -->
+<section class="slide" id="qa" data-part="5 · Wrap-up" data-title="Questions and reproducibility">
+  <div class="sec rv" style="--i:0"><span class="part">5 · Wrap-up</span> · thank you</div>
+  <h2 class="rv" style="--i:1;font-size:64px">Questions?</h2>
+  <div class="body">
+    <div class="g2" style="gap:36px">
+      <div class="stack rv" style="--i:2">
+        <h3>Reproduce</h3>
+        <div class="cmd">./scripts/run_all.sh     <span class="c"># trains every method (~6-8 h, 4 cores)</span>
+./scripts/post_train.sh  <span class="c"># evaluation, robustness, figures, tables</span></div>
+        <h3 style="margin-top:6px">Main agent</h3>
+        <div class="cmd" style="font-size:14px">python scripts/train.py ppo --macro --bc react_retake \
+  --lr 3e-4 --ent-coef 0.01 --suffix _bc --seed 0 --iters 80</div>
+        <h3 style="margin-top:6px">Watch</h3>
+        <div class="cmd" style="font-size:14px">python scripts/watch.py --policy ppo_macro_bc/seed1 --seed 10000000</div>
+      </div>
+      <div class="stack rv" style="--i:3">
+        <h3>Where things are</h3>
+        <table class="t17 tight">
+          <tr><td class="mono">src/cyborg_rl/features.py</td><td class="muted">observation, 136 features, 24 states, macros</td></tr>
+          <tr><td class="mono">src/cyborg_rl/policies.py</td><td class="muted">baseline rules</td></tr>
+          <tr><td class="mono">src/cyborg_rl/rollout.py</td><td class="muted">episode runner, global state</td></tr>
+          <tr><td class="mono">src/cyborg_rl/agents/</td><td class="muted">bandit, tabular, dqn, pg, nn</td></tr>
+          <tr><td class="mono">scripts/train.py</td><td class="muted">one entry point for every learner</td></tr>
+          <tr><td class="mono">scripts/evaluate.py</td><td class="muted">30 unseen missions, paired tests</td></tr>
+          <tr><td class="mono">results/train/…/log.csv</td><td class="muted">training logs per run</td></tr>
+        </table>
+        <p class="small muted">Uzair Ahmed Khuhro (29173) · Rashid Hussain (29152)</p>
+      </div>
+    </div>
+  </div>
+  <div class="notes">Have the live viewer and the code open. Press <b>I</b> to jump to any slide from the contents page if a question needs a specific slide.</div>
+</section>

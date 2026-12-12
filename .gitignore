@@ -3,3 +3,6 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 artifacts/tensorboard/
+
+# slide build dependency (npm install inside slides/src)
+slides/src/node_modules/

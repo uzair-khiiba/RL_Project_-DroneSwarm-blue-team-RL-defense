@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.18)  7 DEC 2026 21:28
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.18)  12 DEC 2026 10:12
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -562,57 +562,51 @@ Underfull \vbox (badness 10000) has occurred while \output is active []
 
  [3 <../figures/fig01_scenario.png (PNG copy)>] (./results_body.tex (./table_ev
 al.tex)
-<../figures/fig06_evaluation.png, id=138, 1077.27469pt x 352.31625pt>
+<../figures/fig06_evaluation.png, id=139, 1077.27469pt x 352.31625pt>
 File: ../figures/fig06_evaluation.png Graphic file (type png)
 <use ../figures/fig06_evaluation.png>
-Package pdftex.def Info: ../figures/fig06_evaluation.png  used on input line 34
+Package pdftex.def Info: ../figures/fig06_evaluation.png  used on input line 38
 .
 (pdftex.def)             Requested size: 495.07779pt x 161.91153pt.
 
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [4]
-<../figures/fig02_bandit.png, id=161, 787.743pt x 497.30794pt>
+[4]
+<../figures/fig02_bandit.png, id=162, 787.743pt x 497.30794pt>
 File: ../figures/fig02_bandit.png Graphic file (type png)
 <use ../figures/fig02_bandit.png>
-Package pdftex.def Info: ../figures/fig02_bandit.png  used on input line 76.
+Package pdftex.def Info: ../figures/fig02_bandit.png  used on input line 80.
 (pdftex.def)             Requested size: 242.5389pt x 153.11667pt.
-<../figures/fig03_learning_curves.png, id=162, 931.37962pt x 393.41982pt>
+<../figures/fig03_learning_curves.png, id=163, 931.37962pt x 393.41982pt>
 File: ../figures/fig03_learning_curves.png Graphic file (type png)
 <use ../figures/fig03_learning_curves.png>
 Package pdftex.def Info: ../figures/fig03_learning_curves.png  used on input li
-ne 83.
+ne 87.
 (pdftex.def)             Requested size: 495.07779pt x 209.12383pt.
-<../figures/fig04_qtables.png, id=163, 987.84056pt x 523.9575pt>
+<../figures/fig04_qtables.png, id=164, 987.84056pt x 523.9575pt>
 File: ../figures/fig04_qtables.png Graphic file (type png)
 <use ../figures/fig04_qtables.png>
-Package pdftex.def Info: ../figures/fig04_qtables.png  used on input line 90.
+Package pdftex.def Info: ../figures/fig04_qtables.png  used on input line 94.
 (pdftex.def)             Requested size: 242.5389pt x 128.63853pt.
-<../figures/fig11_ablations.png, id=165, 498.21132pt x 274.626pt>
+<../figures/fig11_ablations.png, id=166, 498.21132pt x 274.626pt>
 File: ../figures/fig11_ablations.png Graphic file (type png)
 <use ../figures/fig11_ablations.png>
-Package pdftex.def Info: ../figures/fig11_ablations.png  used on input line 107
+Package pdftex.def Info: ../figures/fig11_ablations.png  used on input line 111
 .
 (pdftex.def)             Requested size: 242.5389pt x 133.69211pt.
-
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
-<../figures/fig08_behaviour.png, id=168, 1075.46794pt x 514.02037pt>
+<../figures/fig08_behaviour.png, id=169, 1075.46794pt x 514.02037pt>
 File: ../figures/fig08_behaviour.png Graphic file (type png)
 <use ../figures/fig08_behaviour.png>
-Package pdftex.def Info: ../figures/fig08_behaviour.png  used on input line 123
+Package pdftex.def Info: ../figures/fig08_behaviour.png  used on input line 127
 .
 (pdftex.def)             Requested size: 455.47066pt x 217.69104pt.
-<../figures/fig09_timelines.png, id=171, 931.37962pt x 284.56313pt>
+<../figures/fig09_timelines.png, id=172, 931.37962pt x 284.56313pt>
 File: ../figures/fig09_timelines.png Graphic file (type png)
 <use ../figures/fig09_timelines.png>
-Package pdftex.def Info: ../figures/fig09_timelines.png  used on input line 137
+Package pdftex.def Info: ../figures/fig09_timelines.png  used on input line 141
 .
 (pdftex.def)             Requested size: 495.07779pt x 151.26062pt.
-
-(./robust_body.tex [5 <../figures/fig06_evaluation.png> <../figures/fig02_bandi
-t.png>]
-<../figures/fig07_robustness.png, id=187, 608.87476pt x 396.12994pt>
+ (./robust_body.tex [5 <../figures/fig06_evaluation.png> <../figures/fig02_band
+it.png>]
+<../figures/fig07_robustness.png, id=188, 608.87476pt x 396.12994pt>
 File: ../figures/fig07_robustness.png Graphic file (type png)
 <use ../figures/fig07_robustness.png>
 Package pdftex.def Info: ../figures/fig07_robustness.png  used on input line 21
@@ -623,20 +617,17 @@ Underfull \vbox (badness 2547) has occurred while \output is active []
 
  [6 <../figures/fig03_learning_curves.png> <../figures/fig04_qtables.png> <../f
 igures/fig11_ablations.png>]
-<../figures/fig10_pg_diagnostics.png, id=198, 1076.823pt x 229.45724pt>
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+<../figures/fig10_pg_diagnostics.png, id=199, 1076.823pt x 229.45724pt>
 File: ../figures/fig10_pg_diagnostics.png Graphic file (type png)
 <use ../figures/fig10_pg_diagnostics.png>
 Package pdftex.def Info: ../figures/fig10_pg_diagnostics.png  used on input lin
-e 168.
+e 172.
 (pdftex.def)             Requested size: 495.07779pt x 105.49208pt.
-) (./conclusion_body.tex
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
-
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [7 <../figures/fig08_behaviour.png> <../figures/fig09_timelines.png> <../figur
-es/fig07_robustness.png>]) (./report.bbl
+)
+(./conclusion_body.tex [7 <../figures/fig08_behaviour.png> <../figures/fig09_ti
+melines.png> <../figures/fig07_robustness.png>]) (./report.bbl
 Underfull \hbox (badness 5533) in paragraph at lines 17--20
 []\OT1/cmr/m/n/9 (+20) CAGE Chal-lenge Team.  TTCP CAGE chal-
  []
@@ -647,7 +638,9 @@ Underfull \hbox (badness 10000) in paragraph at lines 17--20
 ge-[]challenge /
  []
 
-) [8 <../figures/fig10_pg_diagnostics.png>] (./report.aux)
+[8 <../figures/fig10_pg_diagnostics.png>]) [9
+
+] (./report.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
@@ -656,13 +649,13 @@ Package rerunfilecheck Info: File `report.out' has not changed.
 (rerunfilecheck)             Checksum: F7BBA4CA4A7736896CD1B5677B6409F9;2304.
  ) 
 Here is how much of TeX's memory you used:
- 16543 strings out of 476182
- 271312 string characters out of 5795594
- 1953975 words of memory out of 5000000
- 38043 multiletter control sequences out of 15000+600000
- 577685 words of font info for 208 fonts, out of 8000000 for 9000
+ 16544 strings out of 476182
+ 271331 string characters out of 5795594
+ 1954975 words of memory out of 5000000
+ 38045 multiletter control sequences out of 15000+600000
+ 577577 words of font info for 207 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 75i,11n,79p,1115b,492s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,11n,79p,1213b,605s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></us
 r/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/shar
 e/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx7.pfb></usr/share/texli
@@ -685,10 +678,10 @@ msfonts/cm/cmti9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts
 /cm/cmtt10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cm
 tt9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm
 10.pfb>
-Output written on report.pdf (8 pages, 2639941 bytes).
+Output written on report.pdf (9 pages, 2640753 bytes).
 PDF statistics:
- 328 PDF objects out of 1000 (max. 8388607)
- 250 compressed objects within 3 object streams
- 55 named destinations out of 1000 (max. 500000)
+ 333 PDF objects out of 1000 (max. 8388607)
+ 254 compressed objects within 3 object streams
+ 56 named destinations out of 1000 (max. 500000)
  36003 words of extra memory for PDF output out of 42996 (max. 10000000)
 

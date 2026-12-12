@@ -1,0 +1,17 @@
+{
+  "algo": "mc",
+  "seed": 0,
+  "iters": 40,
+  "episodes_per_iter": 4,
+  "gamma": 0.95,
+  "alpha": 0.05,
+  "eps_start": 0.5,
+  "eps_end": 0.05,
+  "eps_decay_iters": 40,
+  "shaping": 0.0,
+  "credit": [
+    2.0,
+    1.0
+  ],
+  "scenario": null
+}

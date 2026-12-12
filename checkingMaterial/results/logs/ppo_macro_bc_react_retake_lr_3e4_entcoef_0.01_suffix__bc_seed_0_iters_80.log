@@ -1,0 +1,91 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[bc] epoch 0 ce=0.4943 acc=0.848 v_loss=11.245
+[bc] epoch 1 ce=0.1342 acc=0.938 v_loss=10.423
+[bc] epoch 2 ce=0.0977 acc=0.952 v_loss=10.076
+[bc] epoch 3 ce=0.0967 acc=0.952 v_loss=9.270
+[bc] epoch 4 ce=0.0956 acc=0.953 v_loss=8.423
+[bc] epoch 5 ce=0.0934 acc=0.954 v_loss=7.782
+[bc] epoch 6 ce=0.0900 acc=0.955 v_loss=7.407
+[bc] epoch 7 ce=0.0836 acc=0.960 v_loss=7.160
+[ppo_macro_bc s0] wall_s=97.8 iter=0 episodes=4 samples=31798 ret_mean=-4.27e+03 ret_std=1.31e+03 delivery=0.526 lost=0 mean_blue=15.9 pi_loss=-0.0011 v_loss=1.77 entropy=0.0888 clipfrac=0.0243 approx_kl=0.00415
+[ppo_macro_bc s0] wall_s=111 iter=1 episodes=8 samples=32185 ret_mean=-4.56e+03 ret_std=824 delivery=0.493 lost=0 mean_blue=16.1 pi_loss=-0.000257 v_loss=1.37 entropy=0.119 clipfrac=0.0158 approx_kl=0.00146
+[ppo_macro_bc s0] wall_s=124 iter=2 episodes=12 samples=33549 ret_mean=-4.2e+03 ret_std=362 delivery=0.533 lost=0 mean_blue=16.8 pi_loss=-0.00134 v_loss=0.976 entropy=0.123 clipfrac=0.0119 approx_kl=0.00159
+[ppo_macro_bc s0] wall_s=137 iter=3 episodes=16 samples=31817 ret_mean=-5.07e+03 ret_std=610 delivery=0.437 lost=0 mean_blue=15.9 pi_loss=0.000276 v_loss=1.1 entropy=0.131 clipfrac=0.0187 approx_kl=0.00306
+[ppo_macro_bc s0] wall_s=149 iter=4 episodes=20 samples=29406 ret_mean=-5.3e+03 ret_std=635 delivery=0.411 lost=0 mean_blue=14.7 pi_loss=0.000202 v_loss=1.24 entropy=0.114 clipfrac=0.0166 approx_kl=0.00153
+[ppo_macro_bc s0] wall_s=162 iter=5 episodes=24 samples=32121 ret_mean=-4.36e+03 ret_std=620 delivery=0.516 lost=0 mean_blue=16 pi_loss=-0.000917 v_loss=0.865 entropy=0.1 clipfrac=0.00967 approx_kl=0.00116
+[ppo_macro_bc s0] wall_s=175 iter=6 episodes=28 samples=31532 ret_mean=-4.98e+03 ret_std=667 delivery=0.447 lost=0 mean_blue=15.8 pi_loss=0.000189 v_loss=0.98 entropy=0.12 clipfrac=0.0106 approx_kl=0.00074
+[ppo_macro_bc s0] wall_s=188 iter=7 episodes=32 samples=33095 ret_mean=-3.86e+03 ret_std=511 delivery=0.571 lost=0 mean_blue=16.5 pi_loss=-0.000432 v_loss=0.814 entropy=0.112 clipfrac=0.013 approx_kl=0.00137
+[ppo_macro_bc s0] wall_s=202 iter=8 episodes=36 samples=32310 ret_mean=-4.14e+03 ret_std=914 delivery=0.54 lost=0 mean_blue=16.1 pi_loss=-0.000194 v_loss=1.04 entropy=0.104 clipfrac=0.00472 approx_kl=0.000449
+[ppo_macro_bc s0] wall_s=214 iter=9 episodes=40 samples=31457 ret_mean=-4.83e+03 ret_std=1.04e+03 delivery=0.464 lost=0 mean_blue=15.7 pi_loss=-0.000666 v_loss=1.16 entropy=0.129 clipfrac=0.0116 approx_kl=0.00116
+[ppo_macro_bc s0] wall_s=228 iter=10 episodes=44 samples=33819 ret_mean=-4.03e+03 ret_std=615 delivery=0.553 lost=0 mean_blue=16.9 pi_loss=0.000511 v_loss=0.938 entropy=0.123 clipfrac=0.0185 approx_kl=0.00148
+[ppo_macro_bc s0] wall_s=240 iter=11 episodes=48 samples=31649 ret_mean=-4.36e+03 ret_std=278 delivery=0.516 lost=0 mean_blue=15.8 pi_loss=-9.55e-06 v_loss=0.942 entropy=0.104 clipfrac=0.011 approx_kl=0.00081
+[ppo_macro_bc s0] wall_s=254 iter=12 episodes=52 samples=32712 ret_mean=-3.85e+03 ret_std=1.15e+03 delivery=0.572 lost=0 mean_blue=16.3 pi_loss=-0.000356 v_loss=1.04 entropy=0.102 clipfrac=0.0075 approx_kl=0.000623
+[ppo_macro_bc s0] wall_s=266 iter=13 episodes=56 samples=30807 ret_mean=-5e+03 ret_std=1.13e+03 delivery=0.445 lost=0 mean_blue=15.4 pi_loss=0.00311 v_loss=1.01 entropy=0.109 clipfrac=0.00986 approx_kl=0.000858
+[ppo_macro_bc s0] wall_s=280 iter=14 episodes=60 samples=34147 ret_mean=-3.73e+03 ret_std=726 delivery=0.586 lost=0 mean_blue=17.1 pi_loss=0.000128 v_loss=0.832 entropy=0.106 clipfrac=0.00997 approx_kl=0.000456
+[ppo_macro_bc s0] wall_s=293 iter=15 episodes=64 samples=32515 ret_mean=-4.08e+03 ret_std=725 delivery=0.547 lost=0 mean_blue=16.2 pi_loss=-0.00023 v_loss=0.847 entropy=0.102 clipfrac=0.0107 approx_kl=0.000857
+[ppo_macro_bc s0] wall_s=306 iter=16 episodes=68 samples=32828 ret_mean=-3.88e+03 ret_std=680 delivery=0.569 lost=0 mean_blue=16.4 pi_loss=-0.00247 v_loss=0.947 entropy=0.101 clipfrac=0.0132 approx_kl=0.00112
+[ppo_macro_bc s0] wall_s=319 iter=17 episodes=72 samples=33782 ret_mean=-3.58e+03 ret_std=569 delivery=0.603 lost=0 mean_blue=16.9 pi_loss=-0.000291 v_loss=0.694 entropy=0.111 clipfrac=0.0174 approx_kl=0.00206
+[ppo_macro_bc s0] wall_s=332 iter=18 episodes=76 samples=31936 ret_mean=-4.24e+03 ret_std=508 delivery=0.529 lost=0 mean_blue=16 pi_loss=-0.000428 v_loss=0.718 entropy=0.101 clipfrac=0.00571 approx_kl=0.000525
+[ppo_macro_bc s0] wall_s=345 iter=19 episodes=80 samples=32236 ret_mean=-4.19e+03 ret_std=487 delivery=0.534 lost=0 mean_blue=16.1 pi_loss=-0.000335 v_loss=0.654 entropy=0.103 clipfrac=0.00903 approx_kl=0.000805
+[ppo_macro_bc s0] wall_s=358 iter=20 episodes=84 samples=32366 ret_mean=-4.66e+03 ret_std=367 delivery=0.482 lost=0 mean_blue=16.2 pi_loss=-0.000624 v_loss=0.743 entropy=0.117 clipfrac=0.0109 approx_kl=0.0012
+[ppo_macro_bc s0] wall_s=371 iter=21 episodes=88 samples=32854 ret_mean=-3.65e+03 ret_std=296 delivery=0.595 lost=0 mean_blue=16.4 pi_loss=0.00296 v_loss=0.694 entropy=0.0847 clipfrac=0.0132 approx_kl=0.00117
+[ppo_macro_bc s0] wall_s=384 iter=22 episodes=92 samples=32921 ret_mean=-4.27e+03 ret_std=1.14e+03 delivery=0.525 lost=0 mean_blue=16.5 pi_loss=-0.00418 v_loss=0.828 entropy=0.0963 clipfrac=0.00875 approx_kl=0.000991
+[ppo_macro_bc s0] wall_s=397 iter=23 episodes=96 samples=31944 ret_mean=-3.94e+03 ret_std=750 delivery=0.563 lost=0 mean_blue=16 pi_loss=0.000984 v_loss=0.981 entropy=0.111 clipfrac=0.026 approx_kl=0.00514
+[ppo_macro_bc s0] wall_s=410 iter=24 episodes=100 samples=30889 ret_mean=-4.98e+03 ret_std=962 delivery=0.447 lost=0 mean_blue=15.4 pi_loss=-0.000238 v_loss=1.07 entropy=0.132 clipfrac=0.0155 approx_kl=0.00181
+[ppo_macro_bc s0] wall_s=423 iter=25 episodes=104 samples=31017 ret_mean=-5.26e+03 ret_std=817 delivery=0.415 lost=0 mean_blue=15.5 pi_loss=-4.17e-05 v_loss=0.882 entropy=0.184 clipfrac=0.0202 approx_kl=0.00172
+[ppo_macro_bc s0] wall_s=435 iter=26 episodes=108 samples=28480 ret_mean=-5.65e+03 ret_std=365 delivery=0.372 lost=0 mean_blue=14.2 pi_loss=-0.000456 v_loss=1.03 entropy=0.14 clipfrac=0.0143 approx_kl=0.00143
+[ppo_macro_bc s0] wall_s=448 iter=27 episodes=112 samples=31185 ret_mean=-4.66e+03 ret_std=737 delivery=0.482 lost=0 mean_blue=15.6 pi_loss=-0.000131 v_loss=0.986 entropy=0.164 clipfrac=0.018 approx_kl=0.00182
+[ppo_macro_bc s0] wall_s=460 iter=28 episodes=116 samples=31300 ret_mean=-5.18e+03 ret_std=775 delivery=0.424 lost=0 mean_blue=15.6 pi_loss=-0.00379 v_loss=0.963 entropy=0.159 clipfrac=0.0144 approx_kl=0.000978
+[ppo_macro_bc s0] wall_s=473 iter=29 episodes=120 samples=32097 ret_mean=-4.67e+03 ret_std=1.04e+03 delivery=0.481 lost=0 mean_blue=16 pi_loss=-0.00102 v_loss=0.956 entropy=0.161 clipfrac=0.0112 approx_kl=0.00102
+[ppo_macro_bc s0] wall_s=486 iter=30 episodes=124 samples=32661 ret_mean=-4.14e+03 ret_std=607 delivery=0.54 lost=0 mean_blue=16.3 pi_loss=-0.000459 v_loss=0.854 entropy=0.144 clipfrac=0.0126 approx_kl=0.000589
+[ppo_macro_bc s0] wall_s=499 iter=31 episodes=128 samples=32005 ret_mean=-4.55e+03 ret_std=468 delivery=0.494 lost=0 mean_blue=16 pi_loss=-0.000449 v_loss=0.701 entropy=0.148 clipfrac=0.0132 approx_kl=0.00128
+[ppo_macro_bc s0] wall_s=512 iter=32 episodes=132 samples=33016 ret_mean=-3.97e+03 ret_std=287 delivery=0.558 lost=0 mean_blue=16.5 pi_loss=0.000911 v_loss=0.906 entropy=0.156 clipfrac=0.0102 approx_kl=0.000691
+[ppo_macro_bc s0] wall_s=525 iter=33 episodes=136 samples=31492 ret_mean=-4.64e+03 ret_std=1.02e+03 delivery=0.485 lost=0 mean_blue=15.7 pi_loss=-0.00101 v_loss=1.05 entropy=0.151 clipfrac=0.0217 approx_kl=0.00284
+[ppo_macro_bc s0] wall_s=539 iter=34 episodes=140 samples=32342 ret_mean=-4.46e+03 ret_std=708 delivery=0.504 lost=0 mean_blue=16.2 pi_loss=-9.46e-05 v_loss=0.746 entropy=0.16 clipfrac=0.00894 approx_kl=0.000848
+[ppo_macro_bc s0] wall_s=553 iter=35 episodes=144 samples=31276 ret_mean=-4.68e+03 ret_std=901 delivery=0.48 lost=0 mean_blue=15.6 pi_loss=-0.00128 v_loss=0.769 entropy=0.156 clipfrac=0.0158 approx_kl=0.00137
+[ppo_macro_bc s0] wall_s=567 iter=36 episodes=148 samples=32681 ret_mean=-3.81e+03 ret_std=971 delivery=0.576 lost=0 mean_blue=16.3 pi_loss=-0.000583 v_loss=0.761 entropy=0.179 clipfrac=0.0128 approx_kl=0.00136
+[ppo_macro_bc s0] wall_s=581 iter=37 episodes=152 samples=31374 ret_mean=-5.06e+03 ret_std=931 delivery=0.438 lost=0 mean_blue=15.7 pi_loss=-0.000354 v_loss=0.803 entropy=0.23 clipfrac=0.0273 approx_kl=0.00212
+[ppo_macro_bc s0] wall_s=596 iter=38 episodes=156 samples=33311 ret_mean=-3.96e+03 ret_std=269 delivery=0.561 lost=0 mean_blue=16.6 pi_loss=-8.44e-06 v_loss=0.722 entropy=0.2 clipfrac=0.0204 approx_kl=0.00162
+[ppo_macro_bc s0] wall_s=610 iter=39 episodes=160 samples=33147 ret_mean=-4.72e+03 ret_std=574 delivery=0.476 lost=0 mean_blue=16.6 pi_loss=-0.000624 v_loss=0.726 entropy=0.244 clipfrac=0.0303 approx_kl=0.00279
+[ppo_macro_bc s0] wall_s=623 iter=40 episodes=164 samples=32428 ret_mean=-4.41e+03 ret_std=609 delivery=0.51 lost=0 mean_blue=16.2 pi_loss=-0.00112 v_loss=0.779 entropy=0.221 clipfrac=0.0152 approx_kl=0.00128
+[ppo_macro_bc s0] wall_s=636 iter=41 episodes=168 samples=32061 ret_mean=-4.77e+03 ret_std=369 delivery=0.47 lost=0 mean_blue=16 pi_loss=5.84e-05 v_loss=0.767 entropy=0.234 clipfrac=0.0254 approx_kl=0.00228
+[ppo_macro_bc s0] wall_s=650 iter=42 episodes=172 samples=33224 ret_mean=-3.62e+03 ret_std=609 delivery=0.598 lost=0 mean_blue=16.6 pi_loss=0.000675 v_loss=0.691 entropy=0.187 clipfrac=0.0177 approx_kl=0.0016
+[ppo_macro_bc s0] wall_s=665 iter=43 episodes=176 samples=33284 ret_mean=-3.86e+03 ret_std=221 delivery=0.571 lost=0 mean_blue=16.6 pi_loss=-0.00147 v_loss=0.531 entropy=0.2 clipfrac=0.0132 approx_kl=0.000655
+[ppo_macro_bc s0] wall_s=679 iter=44 episodes=180 samples=34229 ret_mean=-3.46e+03 ret_std=287 delivery=0.615 lost=0 mean_blue=17.1 pi_loss=0.00132 v_loss=0.733 entropy=0.197 clipfrac=0.029 approx_kl=0.00337
+[ppo_macro_bc s0] wall_s=694 iter=45 episodes=184 samples=33301 ret_mean=-3.43e+03 ret_std=673 delivery=0.619 lost=0 mean_blue=16.6 pi_loss=-0.000951 v_loss=0.662 entropy=0.172 clipfrac=0.011 approx_kl=0.000808
+[ppo_macro_bc s0] wall_s=708 iter=46 episodes=188 samples=32719 ret_mean=-4.19e+03 ret_std=1.09e+03 delivery=0.534 lost=0 mean_blue=16.4 pi_loss=-0.000637 v_loss=0.861 entropy=0.19 clipfrac=0.0079 approx_kl=0.00087
+[ppo_macro_bc s0] wall_s=722 iter=47 episodes=192 samples=33704 ret_mean=-3.35e+03 ret_std=596 delivery=0.628 lost=0 mean_blue=16.8 pi_loss=-0.000419 v_loss=0.583 entropy=0.189 clipfrac=0.0156 approx_kl=0.00187
+[ppo_macro_bc s0] wall_s=748 iter=48 episodes=196 samples=32528 ret_mean=-4e+03 ret_std=334 delivery=0.556 lost=0 mean_blue=16.3 pi_loss=-0.00054 v_loss=0.666 entropy=0.189 clipfrac=0.02 approx_kl=0.00151
+[ppo_macro_bc s0] wall_s=765 iter=49 episodes=200 samples=32163 ret_mean=-3.96e+03 ret_std=1.02e+03 delivery=0.56 lost=0 mean_blue=16.1 pi_loss=-0.000404 v_loss=0.735 entropy=0.164 clipfrac=0.00906 approx_kl=0.000777
+[ppo_macro_bc s0] wall_s=779 iter=50 episodes=204 samples=32422 ret_mean=-3.96e+03 ret_std=1.34e+03 delivery=0.56 lost=0 mean_blue=16.2 pi_loss=0.000192 v_loss=0.987 entropy=0.194 clipfrac=0.0238 approx_kl=0.00293
+[ppo_macro_bc s0] wall_s=793 iter=51 episodes=208 samples=32535 ret_mean=-4.03e+03 ret_std=468 delivery=0.552 lost=0 mean_blue=16.3 pi_loss=-0.000659 v_loss=0.829 entropy=0.195 clipfrac=0.0196 approx_kl=0.00134
+[ppo_macro_bc s0] wall_s=806 iter=52 episodes=212 samples=31824 ret_mean=-4.02e+03 ret_std=1.03e+03 delivery=0.554 lost=0 mean_blue=15.9 pi_loss=-0.000279 v_loss=0.692 entropy=0.209 clipfrac=0.00966 approx_kl=0.000996
+[ppo_macro_bc s0] wall_s=820 iter=53 episodes=216 samples=33192 ret_mean=-3.62e+03 ret_std=748 delivery=0.598 lost=0 mean_blue=16.6 pi_loss=0.000346 v_loss=0.591 entropy=0.218 clipfrac=0.0372 approx_kl=0.008
+[ppo_macro_bc s0] wall_s=834 iter=54 episodes=220 samples=33222 ret_mean=-3.46e+03 ret_std=493 delivery=0.615 lost=0 mean_blue=16.6 pi_loss=0.00104 v_loss=0.585 entropy=0.231 clipfrac=0.0291 approx_kl=0.00289
+[ppo_macro_bc s0] wall_s=848 iter=55 episodes=224 samples=33565 ret_mean=-3.4e+03 ret_std=456 delivery=0.622 lost=0 mean_blue=16.8 pi_loss=-0.000137 v_loss=0.735 entropy=0.21 clipfrac=0.0247 approx_kl=0.00235
+[ppo_macro_bc s0] wall_s=862 iter=56 episodes=228 samples=34016 ret_mean=-3.26e+03 ret_std=871 delivery=0.637 lost=0 mean_blue=17 pi_loss=-2.46e-05 v_loss=0.757 entropy=0.231 clipfrac=0.0164 approx_kl=0.00145
+[ppo_macro_bc s0] wall_s=877 iter=57 episodes=232 samples=34061 ret_mean=-2.94e+03 ret_std=502 delivery=0.673 lost=0 mean_blue=17 pi_loss=-0.000573 v_loss=0.633 entropy=0.194 clipfrac=0.0154 approx_kl=0.00108
+[ppo_macro_bc s0] wall_s=893 iter=58 episodes=236 samples=31922 ret_mean=-4.16e+03 ret_std=600 delivery=0.537 lost=0 mean_blue=15.9 pi_loss=-0.000368 v_loss=0.879 entropy=0.205 clipfrac=0.0151 approx_kl=0.00169
+[ppo_macro_bc s0] wall_s=910 iter=59 episodes=240 samples=33097 ret_mean=-3.59e+03 ret_std=369 delivery=0.602 lost=0 mean_blue=16.5 pi_loss=0.000355 v_loss=0.652 entropy=0.229 clipfrac=0.0276 approx_kl=0.00296
+[ppo_macro_bc s0] wall_s=927 iter=60 episodes=244 samples=33432 ret_mean=-3.48e+03 ret_std=821 delivery=0.613 lost=0 mean_blue=16.7 pi_loss=-0.000223 v_loss=0.755 entropy=0.24 clipfrac=0.0179 approx_kl=0.00166
+[ppo_macro_bc s0] wall_s=944 iter=61 episodes=248 samples=32162 ret_mean=-4.57e+03 ret_std=765 delivery=0.492 lost=0 mean_blue=16.1 pi_loss=-0.000548 v_loss=1.15 entropy=0.239 clipfrac=0.00878 approx_kl=0.000791
+[ppo_macro_bc s0] wall_s=962 iter=62 episodes=252 samples=34124 ret_mean=-3.2e+03 ret_std=253 delivery=0.644 lost=0 mean_blue=17.1 pi_loss=0.000225 v_loss=0.817 entropy=0.218 clipfrac=0.0191 approx_kl=0.00142
+[ppo_macro_bc s0] wall_s=984 iter=63 episodes=256 samples=33696 ret_mean=-3.37e+03 ret_std=634 delivery=0.626 lost=0 mean_blue=16.8 pi_loss=-0.000488 v_loss=0.759 entropy=0.23 clipfrac=0.0134 approx_kl=0.000996
+[ppo_macro_bc s0] wall_s=1e+03 iter=64 episodes=260 samples=34398 ret_mean=-2.44e+03 ret_std=497 delivery=0.729 lost=0 mean_blue=17.2 pi_loss=-0.000555 v_loss=0.671 entropy=0.219 clipfrac=0.0102 approx_kl=0.000979
+[ppo_macro_bc s0] wall_s=1.02e+03 iter=65 episodes=264 samples=33975 ret_mean=-2.98e+03 ret_std=937 delivery=0.669 lost=0 mean_blue=17 pi_loss=-0.00105 v_loss=0.709 entropy=0.242 clipfrac=0.0133 approx_kl=0.00146
+[ppo_macro_bc s0] wall_s=1.03e+03 iter=66 episodes=268 samples=33948 ret_mean=-2.77e+03 ret_std=437 delivery=0.693 lost=0 mean_blue=17 pi_loss=-0.000259 v_loss=0.574 entropy=0.234 clipfrac=0.0175 approx_kl=0.00106
+[ppo_macro_bc s0] wall_s=1.05e+03 iter=67 episodes=272 samples=33452 ret_mean=-3.17e+03 ret_std=611 delivery=0.648 lost=0 mean_blue=16.7 pi_loss=-0.000147 v_loss=0.662 entropy=0.241 clipfrac=0.03 approx_kl=0.00266
+[ppo_macro_bc s0] wall_s=1.06e+03 iter=68 episodes=276 samples=33277 ret_mean=-3.55e+03 ret_std=806 delivery=0.606 lost=0 mean_blue=16.6 pi_loss=-0.00114 v_loss=0.65 entropy=0.254 clipfrac=0.0201 approx_kl=0.00139
+[ppo_macro_bc s0] wall_s=1.07e+03 iter=69 episodes=280 samples=33475 ret_mean=-3.32e+03 ret_std=794 delivery=0.631 lost=0 mean_blue=16.7 pi_loss=-0.000275 v_loss=0.703 entropy=0.264 clipfrac=0.0293 approx_kl=0.00234
+[ppo_macro_bc s0] wall_s=1.09e+03 iter=70 episodes=284 samples=34121 ret_mean=-2.49e+03 ret_std=470 delivery=0.724 lost=0 mean_blue=17.1 pi_loss=0.000173 v_loss=0.562 entropy=0.239 clipfrac=0.0158 approx_kl=0.00146
+[ppo_macro_bc s0] wall_s=1.11e+03 iter=71 episodes=288 samples=33253 ret_mean=-3.31e+03 ret_std=1.14e+03 delivery=0.632 lost=0 mean_blue=16.6 pi_loss=-0.00138 v_loss=0.833 entropy=0.268 clipfrac=0.0187 approx_kl=0.00221
+[ppo_macro_bc s0] wall_s=1.12e+03 iter=72 episodes=292 samples=32552 ret_mean=-3.83e+03 ret_std=813 delivery=0.575 lost=0 mean_blue=16.3 pi_loss=-0.000845 v_loss=0.949 entropy=0.311 clipfrac=0.0176 approx_kl=0.00138
+[ppo_macro_bc s0] wall_s=1.13e+03 iter=73 episodes=296 samples=34601 ret_mean=-2.23e+03 ret_std=510 delivery=0.752 lost=0 mean_blue=17.3 pi_loss=-0.000462 v_loss=0.655 entropy=0.288 clipfrac=0.00558 approx_kl=0.000506
+[ppo_macro_bc s0] wall_s=1.15e+03 iter=74 episodes=300 samples=33400 ret_mean=-3.09e+03 ret_std=975 delivery=0.657 lost=0 mean_blue=16.7 pi_loss=4.39e-05 v_loss=0.75 entropy=0.295 clipfrac=0.0138 approx_kl=0.00144
+[ppo_macro_bc s0] wall_s=1.16e+03 iter=75 episodes=304 samples=32896 ret_mean=-3.54e+03 ret_std=523 delivery=0.607 lost=0 mean_blue=16.4 pi_loss=0.000102 v_loss=0.721 entropy=0.283 clipfrac=0.0298 approx_kl=0.00373
+[ppo_macro_bc s0] wall_s=1.18e+03 iter=76 episodes=308 samples=34426 ret_mean=-2.24e+03 ret_std=301 delivery=0.751 lost=0 mean_blue=17.2 pi_loss=-0.0006 v_loss=0.663 entropy=0.264 clipfrac=0.0105 approx_kl=0.00102
+[ppo_macro_bc s0] wall_s=1.19e+03 iter=77 episodes=312 samples=33957 ret_mean=-2.54e+03 ret_std=338 delivery=0.718 lost=0 mean_blue=17 pi_loss=-0.000176 v_loss=0.713 entropy=0.247 clipfrac=0.0072 approx_kl=0.000864
+[ppo_macro_bc s0] wall_s=1.2e+03 iter=78 episodes=316 samples=34539 ret_mean=-2.21e+03 ret_std=652 delivery=0.754 lost=0 mean_blue=17.3 pi_loss=-0.000846 v_loss=0.596 entropy=0.27 clipfrac=0.00901 approx_kl=0.000663
+[ppo_macro_bc s0] wall_s=1.22e+03 iter=79 episodes=320 samples=32844 ret_mean=-3.46e+03 ret_std=820 delivery=0.615 lost=0 mean_blue=16.4 pi_loss=0.00419 v_loss=0.911 entropy=0.302 clipfrac=0.0206 approx_kl=0.00196

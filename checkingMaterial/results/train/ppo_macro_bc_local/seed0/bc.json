@@ -1,0 +1,56 @@
+{
+ "teacher": "react_retake",
+ "episodes": 24,
+ "samples": 193024,
+ "teacher_return": -3443.9583333333335,
+ "epochs": [
+  {
+   "epoch": 0,
+   "cross_entropy": 0.48587954558175184,
+   "value_loss": 10.273228518842702,
+   "accuracy": 0.8495731100795756
+  },
+  {
+   "epoch": 1,
+   "cross_entropy": 0.11974440242314528,
+   "value_loss": 9.55902439593004,
+   "accuracy": 0.9438670838859416
+  },
+  {
+   "epoch": 2,
+   "cross_entropy": 0.09855819471793086,
+   "value_loss": 9.389255986605779,
+   "accuracy": 0.9522909068302388
+  },
+  {
+   "epoch": 3,
+   "cross_entropy": 0.09725736164604006,
+   "value_loss": 9.146255510871542,
+   "accuracy": 0.9527053630636605
+  },
+  {
+   "epoch": 4,
+   "cross_entropy": 0.09558169840185332,
+   "value_loss": 8.886763266606419,
+   "accuracy": 0.9529281332891246
+  },
+  {
+   "epoch": 5,
+   "cross_entropy": 0.09339601186842754,
+   "value_loss": 8.225824394023704,
+   "accuracy": 0.9539849966843501
+  },
+  {
+   "epoch": 6,
+   "cross_entropy": 0.0902509552572387,
+   "value_loss": 7.519639268161764,
+   "accuracy": 0.9554096899867374
+  },
+  {
+   "epoch": 7,
+   "cross_entropy": 0.08238781482692739,
+   "value_loss": 7.086567088210614,
+   "accuracy": 0.9610773789787799
+  }
+ ]
+}

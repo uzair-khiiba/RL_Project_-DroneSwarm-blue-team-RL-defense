@@ -1,0 +1,18 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[ppo_macro_credittest s0] wall_s=14.7 iter=0 episodes=4 samples=29714 ret_mean=-4.91e+03 ret_std=635 delivery=0.454 lost=0 mean_blue=14.8 pi_loss=-0.00377 v_loss=2.14 entropy=1.6 clipfrac=0.0429 approx_kl=0.00724
+[ppo_macro_credittest s0] wall_s=28.1 iter=1 episodes=8 samples=25214 ret_mean=-5.47e+03 ret_std=312 delivery=0.393 lost=0 mean_blue=12.6 pi_loss=-0.0022 v_loss=2.48 entropy=1.6 clipfrac=0.0291 approx_kl=0.00581
+[ppo_macro_credittest s0] wall_s=41.6 iter=2 episodes=12 samples=24833 ret_mean=-5.67e+03 ret_std=1.56e+03 delivery=0.37 lost=0.25 mean_blue=12.8 pi_loss=-0.00419 v_loss=2.55 entropy=1.59 clipfrac=0.0406 approx_kl=0.0058
+[ppo_macro_credittest s0] wall_s=55.5 iter=3 episodes=16 samples=27522 ret_mean=-5.14e+03 ret_std=975 delivery=0.429 lost=0.25 mean_blue=13.9 pi_loss=-0.00236 v_loss=2.62 entropy=1.59 clipfrac=0.0542 approx_kl=0.00678
+[ppo_macro_credittest s0] wall_s=70.1 iter=4 episodes=20 samples=31597 ret_mean=-3.86e+03 ret_std=61.4 delivery=0.571 lost=0 mean_blue=15.8 pi_loss=-0.00342 v_loss=2.41 entropy=1.59 clipfrac=0.0568 approx_kl=0.00565
+[ppo_macro_credittest s0] wall_s=84.6 iter=5 episodes=24 samples=30032 ret_mean=-4.23e+03 ret_std=1.1e+03 delivery=0.53 lost=0 mean_blue=15 pi_loss=-0.00246 v_loss=2.19 entropy=1.59 clipfrac=0.0638 approx_kl=0.00681
+[ppo_macro_credittest s0] wall_s=97.8 iter=6 episodes=28 samples=24544 ret_mean=-6.21e+03 ret_std=1.14e+03 delivery=0.31 lost=0 mean_blue=12.3 pi_loss=-0.00292 v_loss=2.75 entropy=1.58 clipfrac=0.0647 approx_kl=0.0063
+[ppo_macro_credittest s0] wall_s=112 iter=7 episodes=32 samples=27043 ret_mean=-5.43e+03 ret_std=1.57e+03 delivery=0.397 lost=0 mean_blue=13.5 pi_loss=-0.00234 v_loss=2.37 entropy=1.58 clipfrac=0.0653 approx_kl=0.00616
+[ppo_macro_credittest s0] wall_s=131 iter=8 episodes=36 samples=27446 ret_mean=-4.97e+03 ret_std=880 delivery=0.448 lost=0 mean_blue=13.7 pi_loss=-0.00188 v_loss=2.12 entropy=1.58 clipfrac=0.0809 approx_kl=0.0075
+[ppo_macro_credittest s0] wall_s=145 iter=9 episodes=40 samples=26668 ret_mean=-5.23e+03 ret_std=554 delivery=0.419 lost=0 mean_blue=13.3 pi_loss=0.00139 v_loss=2.26 entropy=1.57 clipfrac=0.0671 approx_kl=0.00627
+[ppo_macro_credittest s0] wall_s=158 iter=10 episodes=44 samples=24049 ret_mean=-5.55e+03 ret_std=1.59e+03 delivery=0.384 lost=0.25 mean_blue=12.7 pi_loss=-0.00339 v_loss=2.14 entropy=1.57 clipfrac=0.0615 approx_kl=0.00621
+[ppo_macro_credittest s0] wall_s=171 iter=11 episodes=48 samples=26763 ret_mean=-5.52e+03 ret_std=234 delivery=0.386 lost=0 mean_blue=13.4 pi_loss=-0.00397 v_loss=2.26 entropy=1.57 clipfrac=0.057 approx_kl=0.00499
+[ppo_macro_credittest s0] wall_s=186 iter=12 episodes=52 samples=30380 ret_mean=-4.42e+03 ret_std=970 delivery=0.509 lost=0 mean_blue=15.2 pi_loss=-0.00318 v_loss=2.38 entropy=1.57 clipfrac=0.0529 approx_kl=0.00539
+[ppo_macro_credittest s0] wall_s=200 iter=13 episodes=56 samples=29404 ret_mean=-4.91e+03 ret_std=314 delivery=0.455 lost=0 mean_blue=14.7 pi_loss=-0.00336 v_loss=2.13 entropy=1.56 clipfrac=0.0739 approx_kl=0.0064
+[ppo_macro_credittest s0] wall_s=214 iter=14 episodes=60 samples=30316 ret_mean=-4.37e+03 ret_std=1.04e+03 delivery=0.514 lost=0 mean_blue=15.1 pi_loss=-0.00155 v_loss=2.21 entropy=1.56 clipfrac=0.0923 approx_kl=0.00879

@@ -85,7 +85,7 @@ so the problem is a POMDP, not an MDP.
 |---|---|
 | Model | Decentralised POMDP (Dec-POMDP): 18 agents, one shared reward |
 | State *s* | true swarm state (who controls which drone, links, bandwidth), hidden from the agents |
-| Observation *oᵢ* | agent i's own 108 numbers, turned into **138 normalised features** for neural nets |
+| Observation *oᵢ* | agent i's own 108 numbers, turned into **136 normalised features** for neural nets |
 | Action *aᵢ* | 56 raw actions, or 5 **macro-actions** (below) |
 | Reward | team reward ÷ 18 (scaled to [−1, 0] per step for learning); results always reported unscaled |
 | Discount γ | 0.99 (deep methods), 0.95 (tabular) |
@@ -127,7 +127,7 @@ reward-hacking trap that we avoided on purpose.
 | Piece | File | What it does |
 |---|---|---|
 | Fast environment wrapper | `src/cyborg_rl/env_utils.py` | 35% faster drop-in copy of CybORG's PettingZoo wrapper; a unit test proves it gives identical observations and rewards |
-| Features | `src/cyborg_rl/features.py` | 138-dim NN features, the 24-state tabular abstraction, the macro → raw mapping |
+| Features | `src/cyborg_rl/features.py` | 136-dim NN features, the 24-state tabular abstraction, the macro → raw mapping |
 | Policies and baselines | `src/cyborg_rl/policies.py` | the shared `reset/act` interface; the 6 hand-written rules |
 | Rollouts | `src/cyborg_rl/rollout.py` | runs missions in parallel on 4 CPU cores and records transitions and metrics |
 | Learners | `src/cyborg_rl/agents/` | `bandit.py`, `tabular.py` (DP, MC, SARSA, Q-learning), `dqn.py`, `pg.py` (REINFORCE, PPO, BC) |
@@ -206,7 +206,7 @@ about 9,000 agent-decisions.
   *delayed* benefit.
 
 ### 6.5 Double DQN (function approximation)
-- **What:** a neural network Q(o, ·) (2×256) over the 138 features and 5 macros, with experience replay (300k),
+- **What:** a neural network Q(o, ·) (2×256) over the 136 features and 5 macros, with experience replay (300k),
   **Double-DQN** targets (one network picks the action, the other evaluates it, which reduces overestimation),
   Polyak-averaged target network (τ = 0.005), Huber loss, and ε decayed 1 → 0.05.
 - **Result:** **−7,231, it got worse as exploration decreased.** Its final policy sleeps 48% of the time

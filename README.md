@@ -76,7 +76,7 @@ python -m http.server -d dashboard 8000                            # then open h
 
 * **Problem:** a cooperative, decentralised POMDP with 18 agents and one shared team reward
   (−1 per failed data transfer per step, plus a large penalty if every defender is evicted).
-* **Observation:** each agent's own 108-value CybORG observation, turned into 138 normalised features.
+* **Observation:** each agent's own 108-value CybORG observation, turned into 136 normalised features.
 * **Actions:** 56 raw CybORG actions, or 5 macro-actions (Sleep, Remove, RetakeSuspect, BlockSuspect,
   AllowAll) that fix only how an action type chooses its target.
 * **Learners:** bandits (strategy selection), DP on a learned model, MC control, SARSA, Q-learning (a 24-state

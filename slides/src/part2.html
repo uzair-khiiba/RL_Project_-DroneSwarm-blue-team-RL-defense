@@ -1,0 +1,187 @@
+<!-- ===================== PART 2 · RL FORMULATION ===================== -->
+
+<!-- DEC-POMDP -->
+<section class="slide" id="decpomdp" data-part="2 · RL formulation" data-title="Dec-POMDP formulation">
+  <div class="sec rv" style="--i:0"><span class="part">2 · RL formulation</span> · the model</div>
+  <h2 class="rv" style="--i:1">A cooperative, decentralised POMDP with one shared policy</h2>
+  <div class="body">
+    <div class="eq rv" style="--i:2">\[\mathcal{M}=\big\langle\, \mathcal{I},\ \mathcal{S},\ \{\mathcal{A}_i\}_{i\in\mathcal{I}},\ T,\ R,\ \{\Omega_i\}_{i\in\mathcal{I}},\ O,\ \gamma \,\big\rangle,\qquad |\mathcal{I}|=18\]</div>
+    <div class="row" style="margin-top:18px;gap:30px">
+      <div class="col rv" style="--i:3;flex:1.3">
+        <table class="t17 tight">
+          <tr><th>Symbol</th><th>Meaning</th><th>In our problem</th></tr>
+          <tr><td>\(\mathcal{I}\)</td><td>agents</td><td>18 blue defenders, <b>one shared policy</b> (parameter sharing)</td></tr>
+          <tr><td>\(\mathcal{S}\)</td><td>true state (hidden)</td><td>positions, links, who controls each drone, blocks, bandwidth, red's behaviours</td></tr>
+          <tr><td>\(\mathcal{A}_i\)</td><td>actions</td><td><b>56 raw</b> actions, or <b>5 macro-actions</b> <a class="goto" data-to="actions">→ slide</a></td></tr>
+          <tr><td>\(T\)</td><td>transitions</td><td>CybORG: Trojan, worm, green, flocking, priority order <a class="goto" data-to="onestep">→ slide</a></td></tr>
+          <tr><td>\(R\)</td><td>reward</td><td>one <b>team</b> reward: −1 per failed transfer <a class="goto" data-to="reward">→ slide</a></td></tr>
+          <tr><td>\(\Omega_i, O\)</td><td>observations</td><td>108 numbers about the agent's own drone <a class="goto" data-to="obs108">→ slide</a></td></tr>
+          <tr><td>\(\gamma\)</td><td>discount</td><td>0.99 (deep RL) · 0.95 (tabular)</td></tr>
+        </table>
+      </div>
+      <div class="col stack" style="flex:.9">
+        <div class="eq rv" style="--i:4">\[\max_{\theta}\ J(\theta)=\mathbb{E}\Big[\sum_{t=0}^{T_{\mathrm{end}}-1}\gamma^{t}\, r_{t+1}\Big],\qquad a^{i}_{t}\sim\pi_{\theta}\big(\cdot\mid o^{i}_{t}\big)\ \ \forall i\]<div class="cap">Objective: one policy, run by every agent on its own observation</div></div>
+        <div class="card rv" style="--i:5"><h3>Why a Dec-POMDP?</h3><p><b>Partial:</b> a defender cannot see who controls other drones. <b>Decentralised:</b> each drone decides alone. <b>Cooperative:</b> all share one reward, so <b>credit assignment</b> is the core difficulty.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="notes">"We model it as a Dec-POMDP: 18 defenders, each seeing only 108 numbers about its own drone, never who controls the others. They share one policy and one team reward. A mission ends after 500 steps, or early if the worm evicts every defender." Parameter sharing: drones are identical, so one network gets 18× the experience; the one-hot agent id in the features lets it specialise if useful.</div>
+</section>
+
+<!-- AGENT–ENVIRONMENT LOOP -->
+<section class="slide" id="loop" data-part="2 · RL formulation" data-title="Agent–environment loop">
+  <div class="sec rv" style="--i:0"><span class="part">2 · RL formulation</span> · the interaction loop</div>
+  <h2 class="rv" style="--i:1">Agent–environment loop: 18 actors in, one shared reward out</h2>
+  <div class="body">
+    <div class="loop pop" style="--i:2">
+      <div class="box agentbox">
+        <h3 class="blue">Agents · 18 blue defenders</h3>
+        <div class="chipbox">one shared actor \(\pi_\theta(a\mid o^{i})\) on every drone</div>
+        <div class="chipbox mono" style="font-size:15px;line-height:1.6">\(\pi_\theta(\cdot\mid o^{1}_t)\to a^{1}_t\)<br>\(\pi_\theta(\cdot\mid o^{2}_t)\to a^{2}_t\)<br>\(\quad\vdots\)<br>\(\pi_\theta(\cdot\mid o^{18}_t)\to a^{18}_t\)</div>
+        <div class="chipbox">features: 108 raw → <b>136</b> (neural) or <b>24 states</b> (tabular)</div>
+        <div class="chipbox" style="border-style:dashed">training only: critic \(V_\phi(o^{i}_t, s_t)\) also sees the <b>true state</b> (CTDE)</div>
+      </div>
+      <div class="mid">
+        <div class="arrowr"><span>joint action \(\mathbf{a}_t=(a^{1}_t,\dots,a^{18}_t)\)<br><small class="muted">5 macro or 56 raw each</small></span></div>
+        <div class="arrowl"><span>observations \(o^{i}_{t+1}\)<br><small class="muted">108 numbers each, own drone only</small></span></div>
+        <div class="arrowl amb"><span>team reward \(r_{t+1}\in[-18,0]\)<br><small class="muted">the same number for all 18</small></span></div>
+      </div>
+      <div class="box envbox">
+        <h3 class="green">Environment · CybORG DroneSwarm</h3>
+        <div class="chipbox"><b>hidden state</b> \(s_t\): positions, links, sessions (who controls what), blocks, bandwidth</div>
+        <div class="chipbox"><b class="red">red</b> Trojan + worm and <b class="green">green</b> traffic act inside, scripted</div>
+        <div class="chipbox"><b>transition</b> \(s_{t+1}\sim T(\cdot\mid s_t,\mathbf{a}_t)\): act → move → resolve by priority → data</div>
+        <div class="chipbox"><b>observation</b> \(o^{i}_{t+1}\sim O_i(\cdot\mid s_{t+1})\): noisy alerts, no ownership info</div>
+        <div class="chipbox"><b>end</b>: \(t=500\), or no defender left</div>
+      </div>
+    </div>
+    <p class="rv small muted" style="--i:3;margin-top:22px">Evicted defenders leave the loop (no observation, no action) and come back if a teammate recaptures their drone. Code: <code>rollout.run_episode</code> (<span class="mono">src/cyborg_rl/rollout.py</span> line 77).</p>
+  </div>
+  <div class="notes">Walk the loop clockwise: each defender maps its own observation to an action with the same network; CybORG resolves all of them together with red and green; every defender gets its own new observation but the same team reward. The dashed box is the centralised critic: it uses the true state during training only; the deployed actor never sees it.</div>
+</section>
+
+<!-- REWARD -->
+<section class="slide" id="reward" data-part="2 · RL formulation" data-title="Reward, credit and termination">
+  <div class="sec rv" style="--i:0"><span class="part">2 · RL formulation</span> · reward, transitions, termination</div>
+  <h2 class="rv" style="--i:1">The team reward, what learners actually optimise, and when an episode ends</h2>
+  <div class="body top">
+    <div class="cs">
+      <div class="stack">
+        <div class="eq rv" style="--i:2">\[r_{t+1}=-\sum_{k=1}^{18}\mathbf{1}\big[\text{transfer }k\text{ fails}\big]\in[-18,\,0]\]<div class="cap">CybORG team reward (evaluation uses only this)</div></div>
+        <div class="eq rv" style="--i:3">\[\text{no defender left at step }t:\quad \text{penalty } -18\,(500-t)\]<div class="cap">Swarm lost: every remaining step counts as total failure</div></div>
+        <div class="eq rv" style="--i:4">\[\begin{aligned}\tilde r^{\,i}_{t+1}=\frac{r_{t+1}}{18}&+2\cdot\mathbf{1}\big[\text{my Retake succeeded}\big]\\&+1\cdot\mathbf{1}\big[\text{my Remove succeeded}\big]\end{aligned}\]<div class="cap">Learning reward: scaled team reward + difference-reward credit</div></div>
+        <div class="card rv" style="--i:5;padding:14px 18px"><p class="small"><b>Termination:</b> \(t=500\) or no defender left. <b>One agent's eviction = truncation:</b> bootstrap \(y=r+\gamma V(o_{\text{last}})\), not \(y=r\). Every reward is \(\le 0\), so a value-0 "dead" state would make being evicted look good.</p></div>
+      </div>
+      <div class="stack">
+        <!--CODE src/cyborg_rl/agents/nn.py 143-143-->
+        <!--CODE src/cyborg_rl/agents/nn.py 158-168-->
+        <!--CODE src/cyborg_rl/agents/nn.py 133-140-->
+      </div>
+    </div>
+  </div>
+  <div class="notes">Credit: all 18 agents get the same reward, so one agent's action barely moves it (SNR &lt; 0.03, see the insight slide). A successful Retake (observation[0] == 0 means TRUE) means <b>this</b> agent recaptured a seized drone, so it gets +2; a successful Remove +1. Note: in the code the bonus is added <b>after</b> the ÷18 scaling (line 165); the report's wording "before scaling" is imprecise, the code is what ran. Potential-based shaping (beta) is implemented but off (beta = 0) in all reported runs. <code>agent_segments</code> splits each agent's trajectory at eviction gaps (next step's t ≠ t+1), so each segment is bootstrapped.</div>
+</section>
+
+<!-- OBSERVATION 108 -->
+<section class="slide" id="obs108" data-part="2 · RL formulation" data-title="Observation: the 108 numbers">
+  <div class="sec rv" style="--i:0"><span class="part">2 · RL formulation</span> · state / observation space</div>
+  <h2 class="rv" style="--i:1">What a defender sees: 108 numbers about its own drone</h2>
+  <div class="rv" style="--i:2;margin-top:16px"><!--STRIP obs108--></div>
+  <div class="cs" style="margin-top:6px">
+    <div class="stack rv" style="--i:3">
+      <div class="eq" style="padding:4px 16px">\[108 = 1 + 18 + 1 + 18 + 2 + 17\times 4\]</div>
+      <table class="t17 tight">
+        <tr><th>Index</th><th>Meaning</th></tr>
+        <tr><td class="num">0</td><td>last action: 0 = success, 1 = unknown, 2 = failed</td></tr>
+        <tr><td class="num">1–18</td><td>am I blocking drone \(j\)?</td></tr>
+        <tr><td class="num">19</td><td><b class="red">suspicious process</b> on my drone?</td></tr>
+        <tr><td class="num">20–37</td><td><b class="amber">suspicious connection</b> from drone \(j\)?</td></tr>
+        <tr><td class="num">38–39</td><td>my position (x, y)</td></tr>
+        <tr><td class="num">40–107</td><td>17 others: id, x, y, session flag</td></tr>
+      </table>
+    </div>
+    <div class="stack rv" style="--i:4">
+      <!--CODE src/cyborg_rl/features.py 71-83-->
+      <div class="card" style="padding:12px 18px"><p class="small"><b class="red">It cannot see who controls other drones.</b> The process flag fired on only <b>6 of 33</b> steps where red was present; the session flag matches true defender presence only <b>13%</b> of the time.</p></div>
+    </div>
+  </div>
+  <div class="notes">The raw observation comes from CybORG's PettingZoo wrapper. <code>parse()</code> slices it into named fields; the own position sits at [38:40], and each other drone is a 4-tuple (id, x, y, session) starting at index 40. The two reliability numbers are measured on our recorded missions: this is why the problem is genuinely partially observable.</div>
+</section>
+
+<!-- IDS -->
+<section class="slide" id="ids" data-part="2 · RL formulation" data-title="Suspicious connections = an IDS">
+  <div class="sec rv" style="--i:0"><span class="part">2 · RL formulation</span> · where the alerts come from</div>
+  <h2 class="rv" style="--i:1">The simulator acts as an intrusion detection system; the agent only reads its alerts</h2>
+  <div class="body">
+    <div class="chain rv" style="--i:2">
+      <span class="c">1 · an action travels<small>sender → relays → target</small></span><span class="to">→</span>
+      <span class="c">2 · at each drone: a dice roll<small>with the action's detection chance</small></span><span class="to">→</span>
+      <span class="c">3 · log "connection from drone j"<small>on that drone</small></span><span class="to">→</span>
+      <span class="c">4 · wrapper → 18 bits<small>obs[20–37]</small></span><span class="to">→</span>
+      <span class="c blue">5 · our policy reads the bits<small>never the traffic or its type</small></span>
+    </div>
+    <div class="row" style="margin-top:30px;gap:34px">
+      <div class="col rv" style="--i:3">
+        <table>
+          <tr><th>Traffic passing a drone</th><th class="n">Chance it is logged</th></tr>
+          <tr><td><b class="red">Worm exploit</b> (red)</td><td class="n"><b class="red">50%</b></td></tr>
+          <tr><td><b class="blue">Recapture</b> (blue)</td><td class="n">15%</td></tr>
+          <tr><td><b class="green">Mission data</b> (green): a false alarm</td><td class="n">5%</td></tr>
+          <tr><td>Traffic hitting a block</td><td class="n">100%</td></tr>
+        </table>
+      </div>
+      <div class="col stack">
+        <div class="card tint-amber rv" style="--i:4"><h3 class="amber">Misses and false alarms</h3><p>Half of all exploits go unseen, normal data sometimes looks malicious, and an alert names only the <b>source</b>, not whether it is really hijacked.</p></div>
+        <div class="card tint-blue rv" style="--i:5"><h3 class="blue">What this means for learning</h3><p>The rule trusts every alert and always recaptures. Our agent learned the alerts are noisy and <b>holds back about 28%</b> of those recaptures.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="notes">"The simulator plays the role of an intrusion detection system on each drone: when traffic passes through, it logs the source with some probability, 50% for an attack, 5% for normal data. Our agent just reads those alerts; it has to decide which ones are worth acting on." Detection rates are from the CybORG action classes (ExploitDroneVulnerability, RetakeControl, SendData).</div>
+</section>
+
+<!-- FEATURES 136 -->
+<section class="slide" id="feat136" data-part="2 · RL formulation" data-title="Features: 136 numbers and 24 states">
+  <div class="sec rv" style="--i:0"><span class="part">2 · RL formulation</span> · <span class="mono">features.py</span></div>
+  <h2 class="rv" style="--i:1">From 108 raw numbers to 136 features (neural) or 24 states (tabular)</h2>
+  <div class="rv" style="--i:2;margin-top:16px"><!--STRIP feat136--></div>
+  <div class="cs wide" style="margin-top:4px">
+    <div class="stack rv" style="--i:3">
+      <div class="eq" style="padding:2px 12px">\[\begin{aligned}&3+18+1+18+36\\&+18+18+18+1+5=136\end{aligned}\]</div>
+      <ul class="clean small" style="gap:6px">
+        <li>one-hot success, positions and distances <b>÷ 100</b></li>
+        <li class="v"><b>agent id</b> one-hot: lets the shared net specialise</li>
+        <li class="a"><b>time</b> \(t/500\) and <b>last action type</b></li>
+      </ul>
+      <div class="eq" style="padding:2px 12px">\[s=\big((\sigma\cdot 2+p)\cdot 2+f\big)\cdot 2+b\in\{0,\dots,23\}\]<div class="cap">tabular: success σ (3) × proc p × any flag f × any block b</div></div>
+    </div>
+    <div class="stack rv" style="--i:4">
+      <!--CODE src/cyborg_rl/features.py 98-108-->
+      <!--CODE src/cyborg_rl/features.py 117-122-->
+    </div>
+  </div>
+  <div class="notes">FEATURE_DIM is defined on line 88 as the same sum (3 + N + 1 + N + 2N + N + N + N + 1 + 5 with N = 18) = 136. The checkpoints' first layer is 256 × 136. The 24-state abstraction keeps only "is anything wrong?" bits, small enough for a table; the deep methods get the full 136.</div>
+</section>
+
+<!-- ACTIONS 56 -->
+<section class="slide" id="actions" data-part="2 · RL formulation" data-title="Actions: 56 raw and 5 macros">
+  <div class="sec rv" style="--i:0"><span class="part">2 · RL formulation</span> · action space</div>
+  <h2 class="rv" style="--i:1">56 raw actions, and 5 macro-actions that learn <i>when</i> while a rule picks <i>whom</i></h2>
+  <div class="rv" style="--i:2;margin-top:16px"><!--STRIP act56--></div>
+  <div class="cs" style="margin-top:4px">
+    <div class="stack rv" style="--i:3">
+      <div class="eq" style="padding:2px 12px">\[56=\underbrace{18}_{\text{Retake}}+\underbrace{1}_{\text{Remove}}+\underbrace{18}_{\text{Block}}+\underbrace{18}_{\text{Allow}}+\underbrace{1}_{\text{Sleep}}\]</div>
+      <table class="t17 tight">
+        <tr><th>Macro</th><th>Becomes raw action</th></tr>
+        <tr><td><b>Sleep</b></td><td>Sleep (55)</td></tr>
+        <tr><td><b class="green">Remove</b></td><td>Remove (18), own drone</td></tr>
+        <tr><td><b class="blue">RetakeSuspect</b></td><td>Retake a flagged drone, else a random one</td></tr>
+        <tr><td><b class="red">BlockSuspect</b></td><td>Block an unblocked flagged drone, else Sleep</td></tr>
+        <tr><td><b class="amber">AllowAll</b></td><td>Unblock the first blocked drone, else Sleep</td></tr>
+      </table>
+    </div>
+    <div class="rv" style="--i:4">
+      <!--CODE src/cyborg_rl/features.py 133-152-->
+    </div>
+  </div>
+  <div class="notes">18 targets, not 17: the list covers all 18 drones, own included (targeting yourself is just useless). Remove has no target: it clears low-level intruders from your own drone (it cannot remove root, but by then the defender is already evicted). Sleep costs no bandwidth. Macro-actions are a standard structural abstraction; we also report PPO on the raw 56 actions (it does far worse, 10.1% delivered).</div>
+</section>

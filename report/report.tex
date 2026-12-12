@@ -120,7 +120,7 @@ blocking; a malicious-process flag on drone $i$; malicious connections seen by d
 drone; and the positions of all drones. Crucially, agents \emph{cannot} see which drones are compromised or
 defended (we measured that the per-drone ``session'' field agrees with true defender presence only 13\%
 of the time, and the process flag fires on only 6 of 33 steps where red is present). For neural networks we
-build a 138-dimensional feature vector: one-hot encodings, positions/100, distances to every drone, a
+build a 136-dimensional feature vector: one-hot encodings, positions/100, distances to every drone, a
 one-hot agent id, the time fraction $t/500$, and the type of the agent's previous action.
 
 \textbf{Actions.} Each agent has 56 raw actions: \texttt{RetakeControl}$\times$18 targets,

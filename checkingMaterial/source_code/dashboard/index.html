@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drone Swarm Defence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: an after-action mission debrief, factual and calm, findings first.
+   IDEA: the page behaves like a debrief console: two tactical screens replay the same recorded mission.
+   PICTURE: twin replay screens of the real CybORG swarm (links, seized drones, defender actions).
+   COLOUR and TYPE: blue-team blue dominant band, red-team red accent, dark ink screens; Barlow (aviation signage).
+   LAYOUT: blue band with title, figures and replay; then results, the course ladder, evidence, formulation. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c111b);--ink:light-dark(#111827,#e5e9f0);--muted:light-dark(#5b6472,#9aa4b2);
+--line:light-dark(#e3e6eb,#232b38);--card:light-dark(#f7f8fa,#131a26);
+--blue:#1f4fd8;--band:light-dark(#1f4fd8,#14306f);--red:#dc2626;--orange:#f59e0b;--green:#16a34a;--purple:#a855f7;--grey:#8b93a1;
+--screen:#0a0f1a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,52px)}h2{font-size:clamp(26px,3vw,36px);margin-bottom:8px}h3{font-size:20px}
+p{max-width:70ch;margin:8px 0}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--band);color:#fff}.hero p{color:#dbe4ff}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin:22px 0}
+.fig-n{background:rgba(255,255,255,.1);border-radius:10px;padding:12px 14px}
+.fig-n b{display:block;font:700 clamp(26px,3vw,34px)/1.1 "Barlow Semi Condensed",sans-serif;white-space:nowrap}
+.fig-n span{font-size:14px;color:#dbe4ff}
+.screens{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.screen{background:var(--screen);border-radius:12px;padding:10px;color:#cbd5e1}
+.screen .top{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:6px}
+.screen canvas{width:100%;aspect-ratio:1/1;display:block;border-radius:8px}
+select,button,input[type=range]{font:inherit;font-size:16px}
+select{background:#111a2b;color:#e5e9f0;border:1px solid #2b3850;border-radius:8px;padding:8px 10px;min-height:44px;max-width:100%}
+.ctrl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.ctrl button{min-height:44px;min-width:92px;border:0;border-radius:8px;background:#fff;color:var(--blue);font-weight:600;cursor:pointer}
+.ctrl input{flex:1;min-width:180px;accent-color:#fff;min-height:44px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #facc15;outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:10px;color:#dbe4ff}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.hud{font-size:14px;color:#94a3b8;display:flex;gap:14px;flex-wrap:wrap}.hud b{color:#e5e9f0;font-weight:600}
+.rows{display:grid;gap:6px;margin-top:14px}
+.row{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:15px}
+.bar{height:22px;background:var(--card);border-radius:5px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:5px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:16px}
+.step{background:var(--card);border-radius:12px;padding:16px}
+.step small{color:var(--muted);font-size:13px}.step svg{width:100%;height:70px;display:block;margin-top:8px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:24px;margin-top:16px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.heat td{text-align:center;font-variant-numeric:tabular-nums;border:2px solid var(--bg)}
+.note{color:var(--muted);font-size:14px}
+.fig{position:relative;min-height:260px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+pre,.scroll{overflow-x:auto}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 84px}.row .bar{grid-column:1/-1;order:3}table{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<section class="band hero"><div class="wrap">
+  <h1>Teaching a drone swarm to defend its own network</h1>
+  <p>Eighteen drones relay mission data while a worm hijacks them one by one. Each drone has its own defender agent, and each one sees only its own corner of the network. Below, the same recorded CybORG mission is replayed under two different defenders.</p>
+  <div class="figs" id="figs"></div>
+  <div class="screens">
+    <div class="screen"><div class="top"><select id="selA" aria-label="Left defender"></select><div class="hud" id="hudA"></div></div><canvas id="cvA" width="900" height="900"></canvas></div>
+    <div class="screen"><div class="top"><select id="selB" aria-label="Right defender"></select><div class="hud" id="hudB"></div></div><canvas id="cvB" width="900" height="900"></canvas></div>
+  </div>
+  <div class="ctrl"><button id="play">Play</button><input id="scrub" type="range" min="0" max="500" value="0" aria-label="Mission step"><span id="stepLab" class="num">step 0</span>
+    <select id="speed" aria-label="Speed"><option value="4">4 steps/s</option><option value="10" selected>10 steps/s</option><option value="25">25 steps/s</option></select></div>
+  <div class="legend">
+    <span><i class="dot" style="background:#3b82f6"></i>defended drone</span><span><i class="dot" style="background:var(--orange)"></i>red foothold</span>
+    <span><i class="dot" style="background:var(--red)"></i>seized by red</span><span><i class="dot" style="background:var(--grey)"></i>undefended</span>
+    <span><i class="dot" style="background:#22c55e"></i>RetakeControl beam</span><span><i class="dot" style="background:var(--purple)"></i>blocked link</span>
+    <span><i class="dot" style="border:2px solid #93c5fd;background:none"></i>RemoveOtherSessions</span></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2 id="resTitle">Learned defenders beat the best hand-written rule</h2>
+  <p class="note" id="resNote">Mean team return on 30 missions never seen in training, the same missions for every policy (0 = every message delivered; ± is the 95% confidence interval). BC + PPO beats the rule on all three training seeds, and PPO fine-tuning improves on its own behaviour-cloned start by +617 per mission (p &lt; 0.001, paired test).</p>
+  <div class="rows" id="rows"></div>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="wrap">
+  <h2>From k-armed bandits to policy gradients</h2>
+  <p>We applied each family of methods from the course to the same problem, moving from a stateless strategy choice to a deep actor-critic. Each curve is the training return per batch of missions.</p>
+  <div class="ladder" id="ladder"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="grid2">
+    <div><h3>Bandit: picking a fixed strategy</h3><p class="note">Percentage of pulls that choose the best arm, averaged over 2000 runs. Every pull is one real recorded mission.</p><div class="fig" id="banditFig"></div><div class="legend" id="banditLeg" style="color:var(--muted)"></div></div>
+    <div><h3>Does the learned policy react to what it sees?</h3><p class="note">P(action type | situation), measured on unseen missions.</p><div id="behav"></div></div>
+  </div>
+  <div class="grid2">
+    <div><h3>Tabular Q-values (★ greedy)</h3><select id="qsel" aria-label="Tabular method" style="background:var(--card);color:var(--ink);border-color:var(--line)"></select><div class="scroll" id="qtab"></div></div>
+    <div><h3>Robustness to unseen conditions</h3><p class="note">Share of mission data delivered (%). Policies were trained on the default scenario only.</p><div class="scroll" id="robust"></div></div>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="wrap">
+  <h2>The problem as an RL task</h2>
+  <div class="scroll"><table>
+    <tr><th>Element</th><th>Definition</th></tr>
+    <tr><td>Agents</td><td>18 blue defenders (one per drone) share one policy network. They face a worm attacker (RedDroneWormAgent) and 18 green agents that generate mission traffic.</td></tr>
+    <tr><td>Observation</td><td>Each agent's own 108-value view: last-action success, IPs it blocks, a malicious-process flag, flagged connections by source drone, positions. It has no view of who controls the other drones.</td></tr>
+    <tr><td>Actions</td><td>56 raw actions: RetakeControl ×18, RemoveOtherSessions, BlockTraffic ×18, AllowTraffic ×18, Sleep.</td></tr>
+    <tr><td>Reward</td><td>Shared team reward: −1 per failed data transfer per step. If every defender is evicted, a further −18 × (remaining steps).</td></tr>
+    <tr><td>Episode</td><td>500 steps, or ends early when no defender remains.</td></tr>
+  </table></div>
+  <p class="note">Simulator: CybORG v3.1 (CAGE Challenge 3). The replays show recorded ground truth; agents never see it. CSE 482 Reinforcement Learning, IBA Karachi, Fall 2026.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const NAMES={sleep:"Sleep (no defence)",random:"Random",remove:"Always Remove",react_block:"React + Block",react_retake:"React + Retake (best rule)",patrol:"Patrol",dp:"Value Iteration (DP)",mc:"Monte Carlo control",sarsa:"SARSA",qlearning:"Q-learning",dqn:"Double DQN",reinforce_macro:"REINFORCE (lr 1e-3)",reinforce_macro_lr1e4:"REINFORCE (lr 1e-4)",ppo:"PPO scratch (raw)",ppo_macro:"PPO scratch (macro)",bc:"Behaviour cloning",ppo_macro_bc:"BC + PPO (main agent)",ppo_macro_bc_nocredit:"BC + PPO, no credit",ppo_macro_bc_local:"BC + PPO, local critic"};
+const COL={sleep:"#9aa0a6",random:"#c4c7cc",remove:"#7f8c99",react_block:"#b39ddb",react_retake:"#5f6b7a",patrol:"#8d99ae",dp:"#e9c46a",mc:"#e76f51",sarsa:"#2a9d8f",qlearning:"#21867a",dqn:"#8e44ad",reinforce_macro:"#457b9d",reinforce_macro_lr1e4:"#7fa7c9",ppo:"#94a3b8",ppo_macro:"#0ea5e9",bc:"#f59e0b",ppo_macro_bc:"#1d4ed8",ppo_macro_bc_nocredit:"#db2777",ppo_macro_bc_local:"#16a34a"};
+const fam=p=>String(p).split("/")[0];
+const nm=p=>NAMES[fam(p)]||p;
+const fmt=v=>(Math.sign(v)*Math.round(Math.abs(v))).toLocaleString("en-US");
+const N=18,TYPES=["RetakeControl","RemoveOtherSessions","BlockTraffic","AllowTraffic","Sleep"];
+let S={},traces={},step=250,playing=false,timer=null; // open mid-mission, where the defenders differ
+
+async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(u);return r.json()}
+
+function drawScreen(cv,tr,k){
+  const g=cv.getContext("2d"),W=cv.width,H=cv.height,pad=46;
+  g.fillStyle="#0a0f1a";g.fillRect(0,0,W,H);
+  g.strokeStyle="#16233a";g.lineWidth=1;
+  for(let i=0;i<=10;i++){const v=pad+i*(W-2*pad)/10;g.beginPath();g.moveTo(v,pad);g.lineTo(v,H-pad);g.stroke();g.beginPath();g.moveTo(pad,v);g.lineTo(W-pad,v);g.stroke()}
+  if(!tr){g.fillStyle="#64748b";g.font="28px Barlow";g.fillText("no trace recorded",pad,H/2);return}
+  const f=tr.frames[Math.min(k,tr.frames.length-1)];
+  const X=i=>pad+Math.max(0,Math.min(100,f.p[2*i]))/100*(W-2*pad), Y=i=>pad+Math.max(0,Math.min(100,f.p[2*i+1]))/100*(H-2*pad);
+  g.strokeStyle="rgba(148,163,184,.45)";g.lineWidth=1.5;
+  for(const e of f.l){const a=Math.floor(e/N),b=e%N;if(a===b)continue;g.beginPath();g.moveTo(X(a),Y(a));g.lineTo(X(b),Y(b));g.stroke()}
+  g.strokeStyle="#a855f7";g.lineWidth=4;g.setLineDash([10,8]);
+  for(const e of f.b){const a=Math.floor(e/N),b=e%N;if(a===b)continue;g.beginPath();g.moveTo(X(a),Y(a));g.lineTo(X(b),Y(b));g.stroke()}
+  g.setLineDash([]);
+  f.a.forEach((c,i)=>{if(c<0)return;const t=Math.floor(c/32),j=c%32;
+    if(t===0&&j<N&&j!==i){g.strokeStyle="#22c55e";g.lineWidth=3.5;g.beginPath();g.moveTo(X(i),Y(i));g.lineTo(X(j),Y(j));g.stroke();
+      const ang=Math.atan2(Y(j)-Y(i),X(j)-X(i)),tx=X(j)-24*Math.cos(ang),ty=Y(j)-24*Math.sin(ang);
+      g.beginPath();g.moveTo(tx,ty);g.lineTo(tx-14*Math.cos(ang-.5),ty-14*Math.sin(ang-.5));g.lineTo(tx-14*Math.cos(ang+.5),ty-14*Math.sin(ang+.5));g.closePath();g.fillStyle="#22c55e";g.fill()}});
+  let blue=0,root=0,user=0;
+  f.s.forEach((s,i)=>{const b=s&1,u=s&2,r=s&4;blue+=b;root+=r?1:0;user+=u?1:0;
+    const col=r?"#dc2626":u?"#f59e0b":b?"#3b82f6":"#8b93a1";
+    if(b){g.beginPath();g.arc(X(i),Y(i),27,0,7);g.strokeStyle="rgba(147,197,253,.55)";g.lineWidth=3;g.stroke()}
+    if(f.a[i]>=0&&Math.floor(f.a[i]/32)===1){g.beginPath();g.arc(X(i),Y(i),34,0,7);g.strokeStyle="#93c5fd";g.lineWidth=2;g.setLineDash([4,4]);g.stroke();g.setLineDash([])}
+    g.beginPath();g.arc(X(i),Y(i),19,0,7);g.fillStyle=col;g.fill();
+    g.fillStyle=r||u?"#fff":"#06101f";g.font="600 19px Barlow";g.textAlign="center";g.textBaseline="middle";g.fillText(i,X(i),Y(i)+1)});
+  g.textAlign="left";g.textBaseline="alphabetic";
+  if(k>=tr.frames.length-1){const lost=tr.metrics.lost;g.fillStyle=lost?"#f87171":"#4ade80";g.font="700 44px 'Barlow Semi Condensed'";g.fillText(lost?"MISSION LOST":"MISSION COMPLETE",pad,H-pad-14)}
+  let ret=0;for(let i=0;i<=Math.min(k,tr.frames.length-1);i++)ret+=tr.frames[i].r;
+  return {blue,root,user,ret};
+}
+
+function render(){
+  for(const [side,cv,sel,hud] of [["A",$("cvA"),$("selA"),$("hudA")],["B",$("cvB"),$("selB"),$("hudB")]]){
+    const st=drawScreen(cv,traces[sel.value],step);
+    hud.innerHTML=st?`<span>defenders <b>${st.blue}/18</b></span><span>seized <b>${st.root}</b></span><span>return <b>${fmt(st.ret)}</b></span>`:"";
+  }
+  $("scrub").value=step;$("stepLab").textContent="step "+step;
+}
+
+function tick(){step=Math.min(step+1,500);render();if(step>=500)stop()}
+function stop(){playing=false;clearInterval(timer);$("play").textContent="Play"}
+function start(){if(step>=500)step=0;playing=true;$("play").textContent="Pause";timer=setInterval(tick,1000/(+$("speed").value))}
+
+async function loadTrace(sel){const t=S.traces.find(x=>x.policy===sel.value);if(t&&!traces[t.policy])traces[t.policy]=await getJSON(t.file);render()}
+
+function figures(){
+  const ev=S.eval||[];const by=Object.fromEntries(ev.map(r=>[r.family,r]));
+  const bestRL=by.ppo_macro_bc;
+  const items=[];
+  if(by.sleep)items.push([fmt(by.sleep.ret),"no defence (Sleep)"]);
+  if(by.react_retake)items.push([fmt(by.react_retake.ret),"best hand-written rule"]);
+  if(bestRL)items.push([fmt(bestRL.ret),"learned: "+nm(bestRL.family)+" (3 seeds)"]);
+  if(bestRL)items.push([(bestRL.deliv*100).toFixed(0)+"%","of mission data delivered by "+nm(bestRL.family)]);
+  $("figs").innerHTML=items.map(([b,s])=>`<div class="fig-n"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
+}
+
+function results(){
+  const ev=(S.eval||[]).slice().sort((a,b)=>b.ret-a.ret);
+  if(!ev.length){$("rows").innerHTML='<p class="note">Evaluation not run yet.</p>';return}
+  const lo=Math.min(...ev.map(r=>r.ret-r.ci95)),span=-lo;
+  $("rows").innerHTML=ev.map(r=>{const w=Math.max(2,(r.ret-lo)/span*100);
+    return `<div class="row"><span>${esc(nm(r.family))}</span><div class="bar"><i style="width:${w}%;background:${COL[r.family]||"#888"}"></i></div><span class="num">${fmt(r.ret)} ±${fmt(r.ci95)}</span></div>`}).join("");
+}
+
+function spark(runs,col){
+  if(!runs||!runs.length)return'<p class="note">Not trained yet.</p>';
+  const all=runs.flatMap(r=>r.ret),mn=Math.min(...all,-9000),mx=Math.max(...all,-2000),W=300,H=70;
+  const maxE=Math.max(...runs.map(r=>r.episodes[r.episodes.length-1]));
+  const path=r=>r.episodes.map((e,i)=>`${i?"L":"M"}${(e/maxE*W).toFixed(1)},${(H-(r.ret[i]-mn)/(mx-mn)*H).toFixed(1)}`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${runs.map(r=>`<path d="${path(r)}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke" opacity=".85"/>`).join("")}</svg><small>${maxE} training missions · last ${fmt(runs[0].ret[runs[0].ret.length-1])}</small>`;
+}
+
+function ladder(){
+  const steps=[["bandit","k-armed bandit","Chooses which fixed strategy to fly. It sees no state, so it can only find the best fixed rule."],
+    ["dp","Dynamic programming","Fits a model P(s'|s,a) of the 24-state abstraction from data, then solves it with value iteration."],
+    ["mc","Monte Carlo control","First-visit MC with ε-soft policies. It waits for whole-mission returns, so the variance is high."],
+    ["sarsa","SARSA (on-policy TD)","Bootstraps from the next action actually taken; one Q-table shared by all 18 agents."],
+    ["qlearning","Q-learning (off-policy TD)","Bootstraps from the greedy next action."],
+    ["dqn","Double DQN","A neural Q-function over the 5 macro-actions, with experience replay, Double-DQN targets and a Polyak target network."],
+    ["reinforce_macro","REINFORCE + baseline","Monte Carlo policy gradient over the macro-actions, with a learned value baseline."],
+    ["ppo_macro","PPO from scratch","Clipped policy gradient with GAE and a centralised critic, starting from a random policy."],
+    ["ppo_macro_bc","BC + PPO (main agent)","Behaviour cloning of the best rule gives a warm start; PPO then fine-tunes it with difference-reward credit."]];
+  $("ladder").innerHTML=steps.map(([k,t,d],i)=>{let body;
+    if(k==="bandit"){const b=S.bandit;body=b?`<p class="note" style="margin:6px 0 0">Best arm found: <b>${esc(nm(b.best))}</b></p>`:'<p class="note">Not run yet.</p>'}
+    else body=spark((S.curves||{})[k],COL[k]);
+    return `<div class="step"><small>Step ${i+1}</small><h3>${esc(t)}</h3><p class="note" style="margin:4px 0">${esc(d)}</p>${body}</div>`}).join("");
+}
+
+function bandit(){
+  const b=S.bandit,el=$("banditFig");if(!b){el.innerHTML='<p class="note">Not run yet.</p>';return}
+  const cols=["#1d4ed8","#0ea5e9","#f59e0b","#16a34a","#dc2626"];const keys=Object.keys(b.curves);
+  const draw=()=>{const W=el.clientWidth,H=el.clientHeight,p=34;let s=`<svg viewBox="0 0 ${W} ${H}">`;
+    s+=`<line x1="${p}" y1="${H-p}" x2="${W-8}" y2="${H-p}" stroke="currentColor" opacity=".3"/><text x="${p}" y="12" font-size="12" fill="currentColor" opacity=".7">100%</text><text x="${p}" y="${H-p+16}" font-size="12" fill="currentColor" opacity=".7">pull 0</text><text x="${W-8}" y="${H-p+16}" font-size="12" text-anchor="end" fill="currentColor" opacity=".7">pull 300</text>`;
+    keys.forEach((k,i)=>{const y=b.curves[k].pct_optimal,n=y.length;
+      s+=`<path fill="none" stroke="${cols[i%5]}" stroke-width="2" d="${y.map((v,j)=>`${j?"L":"M"}${(p+j/(n-1)*(W-p-8)).toFixed(1)},${(H-p-v*(H-p-20)).toFixed(1)}`).join("")}"/>`});
+    el.innerHTML=s+"</svg>"};
+  const ro=new ResizeObserver(draw);ro.observe(el);
+  $("banditLeg").innerHTML=keys.map((k,i)=>`<span><i class="dot" style="background:${cols[i%5]}"></i>${esc(k)}</span>`).join("");
+}
+
+function behaviour(){
+  const B=S.behaviour,el=$("behav");if(!B){el.innerHTML='<p class="note">Not analysed yet.</p>';return}
+  const short=["Retake","Remove","Block","Allow","Sleep"];
+  el.innerHTML=Object.entries(B).map(([p,d])=>{const ctx=Object.keys(d.conditional);
+    return `<p style="margin:12px 0 4px"><b>${esc(nm(p))}</b>. Retakes aimed at an attacking drone: <b>${(d.retake_target_is_flagged*100).toFixed(0)}%</b> (random targeting would give ${(d.retake_target_chance*100).toFixed(0)}%).</p>
+    <div class="scroll"><table class="heat"><tr><th></th>${short.map(s=>`<th>${s}</th>`).join("")}</tr>${ctx.map(c=>`<tr><th>${esc(c)}</th>${TYPES.map(t=>{const v=(d.conditional[c][t]||0)*100;return `<td style="background:rgba(31,79,216,${(v/100*.85).toFixed(2)});color:${v>55?"#fff":"inherit"}">${v.toFixed(0)}</td>`}).join("")}</tr>`).join("")}</table></div>`}).join("");
+}
+
+function qtables(){
+  const Q=S.qtables;if(!Q||!Object.keys(Q.q).length){$("qtab").innerHTML='<p class="note">Not trained yet.</p>';return}
+  $("qsel").innerHTML=Object.keys(Q.q).map(k=>`<option value="${esc(k)}">${esc(nm(k))}</option>`).join("");
+  const draw=()=>{const q=Q.q[$("qsel").value];
+    $("qtab").innerHTML=`<table class="heat"><tr><th>state</th>${Q.macros.map(m=>`<th>${esc(m)}</th>`).join("")}</tr>${q.map((row,s)=>{const mx=Math.max(...row),mn=Math.min(...row);
+      return `<tr><th style="font-weight:500;white-space:nowrap">${esc(Q.states[s])}</th>${row.map(v=>{const t=mx>mn?(v-mn)/(mx-mn):1;return `<td style="background:rgba(31,79,216,${(t*.8).toFixed(2)});color:${t>.6?"#fff":"inherit"}">${v===mx?"★ ":""}${v.toFixed(2)}</td>`}).join("")}</tr>`}).join("")}</table>`};
+  $("qsel").onchange=draw;draw();
+}
+
+function robust(){
+  const R=S.robust;if(!R){$("robust").innerHTML='<p class="note">Not run yet.</p>';return}
+  const cols=Object.keys(R[0]).filter(k=>k!=="policy");
+  const rows=R.filter(r=>cols.some(c=>c!=="default"&&r[c]!=null));
+  $("robust").innerHTML=`<table class="heat"><tr><th></th>${cols.map(c=>`<th>${esc(c.replace(/_/g," "))}</th>`).join("")}</tr>${rows.map(r=>`<tr><th style="font-weight:500">${esc(nm(r.policy))}</th>${cols.map(c=>{const v=r[c]==null?NaN:+r[c];return `<td style="background:rgba(22,163,74,${(v/100*.85).toFixed(2)});color:${v>60?"#fff":"inherit"}">${isFinite(v)?v.toFixed(0):"–"}</td>`}).join("")}</tr>`).join("")}</table>`;
+}
+
+async function init(){
+  try{S=await getJSON("data/summary.json")}catch(e){$("figs").innerHTML='<p>Results data missing. Run scripts/build_dashboard.py first.</p>';return}
+  const opts=(S.traces||[]).map(t=>`<option value="${esc(t.policy)}">${esc(nm(t.policy))} · ${fmt(t.return)}</option>`).join("");
+  $("selA").innerHTML=opts;$("selB").innerHTML=opts;
+  const pol=(S.traces||[]).map(t=>t.policy);
+  $("selA").value=pol.includes("sleep")?"sleep":pol[0];
+  $("selB").value=pol.find(p=>p.startsWith("ppo_macro_bc/"))||pol.find(p=>p==="react_retake")||pol[pol.length-1];
+  await Promise.all([loadTrace($("selA")),loadTrace($("selB"))]);
+  for(const s of [$("selA"),$("selB")])s.onchange=()=>loadTrace(s);
+  $("play").onclick=()=>playing?stop():start();
+  $("speed").onchange=()=>{if(playing){stop();start()}};
+  $("scrub").oninput=e=>{step=+e.target.value;render()};
+  figures();results();ladder();bandit();behaviour();qtables();robust();render();
+}
+init();
+}
+</script>
+</body>
+</html>

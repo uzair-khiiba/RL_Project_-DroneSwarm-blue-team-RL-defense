@@ -1,0 +1,222 @@
+<!-- ===================== PART 1 · THE PROBLEM ===================== -->
+
+<!-- TITLE -->
+<section class="slide" id="title" data-title="Title">
+  <video class="titlevid" src="../media/film/ppo_macro_bc-seed1__10000000.mp4" muted loop playsinline preload="auto" data-autoplay></video>
+  <div class="titleshade"></div>
+  <div class="body" style="position:relative;max-width:1000px">
+    <div class="sec rv" style="--i:0">CSE 482 Reinforcement Learning · IBA Karachi · Fall 2026 · Instructor: Syed Ali Raza</div>
+    <h1 class="rv" style="--i:1">Teaching a drone swarm to <span class="blue">defend its own network</span></h1>
+    <p class="lead rv" style="--i:2">Multi-agent reinforcement learning for blue-team cyber defence in CybORG (CAGE Challenge&nbsp;3), from k-armed bandits to PPO.</p>
+    <p class="rv" style="--i:3;margin-top:40px;font-size:23px"><b>Uzair Ahmed Khuhro</b> <span class="muted">(29173)</span> &nbsp;·&nbsp; <b>Rashid Hussain</b> <span class="muted">(29152)</span></p>
+    <p class="rv small muted" style="--i:4;margin-top:14px">Theme C · RL for edge and resource-constrained systems</p>
+  </div>
+  <div class="notes">One-line pitch: <b>18 drones, a worm hijacking them, and a defender on every drone that sees only its own corner of the network.</b> The background is a real recorded mission (unseen seed 10,000,000) with our learned defenders. Keys: ← → move, <b>I</b> index, <b>T</b> theme, <b>N</b> notes, <b>F</b> fullscreen.</div>
+</section>
+
+<!-- CONTENTS -->
+<section class="slide" id="contents" data-title="Contents">
+  <div class="sec rv" style="--i:0">Contents · click any slide to jump there · the <b class="ink">Index</b> button (top right) brings you back here</div>
+  <h2 class="rv" style="--i:1">From the problem to the results</h2>
+  <div id="toc" class="rv" style="--i:2"></div>
+  <div class="notes">Use this page to jump straight to a slide if the examiner asks about something specific (e.g. "show me the PPO code"). Press <b>I</b> or the Index button to come back.</div>
+</section>
+
+<!-- MOTIVATION -->
+<section class="slide" id="motivation" data-part="1 · The problem" data-title="Why this problem">
+  <div class="sec rv" style="--i:0"><span class="part">1 · The problem</span> · motivation</div>
+  <h2 class="rv" style="--i:1">Swarms run on a network, and the network can be attacked faster than people can react</h2>
+  <div class="body">
+    <div class="g3">
+      <div class="card rv" style="--i:2"><h3 class="blue">Real and growing</h3><p>Surveillance, search and rescue, agriculture, inspection. Every drone <b>relays data for its neighbours</b>, so the mesh network itself is the attack surface.</p></div>
+      <div class="card rv" style="--i:3"><h3 class="amber">Machine-speed threats</h3><p>Worms have spread worldwide within hours (WannaCry, 2017); IoT devices were hijacked at scale (Mirai, 2016). People cannot watch every link and react in seconds.</p></div>
+      <div class="card rv" style="--i:4"><h3 class="green">An open research challenge</h3><p>Autonomous cyber defence is posed by the international TTCP <b>CAGE</b> challenges. We tackle <b>CAGE Challenge 3</b>, the drone-swarm scenario in CybORG.</p></div>
+    </div>
+    <div class="card tint-blue rv" style="--i:5;margin-top:28px">
+      <p style="color:var(--ink)"><b>Course theme C: edge and resource-constrained systems.</b> Every decision is made <b>on board a drone</b>, from a local view, and every defensive action spends the same <b>bandwidth</b> the mission data needs. The task is a bandwidth-management problem under attack.</p>
+    </div>
+  </div>
+  <div class="notes">Three layers: the application is real; attacks are faster than humans; it is an open benchmark. Then the course angle (Theme C): decisions on the edge device, under a communication budget. This one problem also contains every hard part of RL from the course: partial observability, delayed and shared reward, many agents, costly actions.</div>
+</section>
+
+<!-- USE CASE -->
+<section class="slide" id="usecase" data-part="1 · The problem" data-title="Use case: border surveillance">
+  <div class="sec rv" style="--i:0"><span class="part">1 · The problem</span> · a concrete use case</div>
+  <h2 class="rv" style="--i:1">A surveillance swarm on a remote border, relaying video drone to drone</h2>
+  <div class="body">
+    <div class="row" style="gap:40px">
+      <div class="col stack">
+        <div class="card rv" style="--i:2"><h3 class="blue">Why drones</h3><p>Long, roadless borders with no towers. A swarm covers tens of kilometres, needs no infrastructure (a <b>mesh network</b>), launches in hours and keeps working if one drone is lost.</p></div>
+        <div class="card rv" style="--i:3"><h3 class="red">Why the network is the weak point</h3><p>An attacker does not need to shoot a drone down. It can <b>hack one</b> (a compromised supply-chain part) and spread, dropping one sector's video to open a blind spot.</p></div>
+        <div class="card rv" style="--i:4"><h3 class="green">Why the defence must be automatic</h3><p>No one can watch every link in real time, especially when the link to base is jammed. Each drone needs an <b>on-board defender</b> that does not starve the video feed.</p></div>
+      </div>
+      <div class="col rv" style="--i:5">
+        <table class="t17">
+          <tr><th>In the simulation</th><th>At the border</th></tr>
+          <tr><td>Mission data delivered</td><td class="muted">video and alerts reaching the command post</td></tr>
+          <tr><td>Worm seizing drones</td><td class="muted">malware spreading across the swarm</td></tr>
+          <tr><td>A defender per drone, local view</td><td class="muted">each drone defends itself when base is out of contact</td></tr>
+          <tr><td><b class="blue">Retake</b></td><td class="muted">re-flash / reset a compromised neighbour</td></tr>
+          <tr><td><b class="green">Remove</b></td><td class="muted">kill malicious processes on its own drone</td></tr>
+          <tr><td><b class="red">Block</b></td><td class="muted">isolate a drone, which also cuts its relay path</td></tr>
+          <tr><td>Bandwidth cost of defending</td><td class="muted">defence must not starve the video feed</td></tr>
+        </table>
+        <p class="xs muted" style="margin-top:12px">Backup framing: wildfire monitoring or disaster response; the technical set-up is identical. Defensive cyber only.</p>
+      </div>
+    </div>
+  </div>
+  <div class="notes">"Picture a drone swarm watching a remote border, relaying video drone to drone back to base. An attacker can hack one drone and spread, blinding a sector exactly where they want to cross. Nobody can watch every link in real time, so each drone needs its own defender that decides locally and doesn't waste the bandwidth the video needs." Limits to say honestly: simulation only, fixed attacker, automated defence still needs human oversight.</div>
+</section>
+
+<!-- PROBLEM STATEMENT -->
+<section class="slide" id="problem" data-part="1 · The problem" data-title="Problem statement and the agents">
+  <div class="sec rv" style="--i:0"><span class="part">1 · The problem</span> · problem statement</div>
+  <h2 class="rv" style="--i:1">Keep the data flowing while a worm hijacks drones</h2>
+  <div class="body">
+    <div class="row" style="gap:28px;align-items:center">
+      <div class="pop" style="--i:2;flex:0 0 600px">
+        <div class="card" style="padding:14px 16px 12px">
+          <!--SWARM-->
+          <div class="legend" style="margin-top:4px">
+            <span><i style="border-color:var(--blue);background:color-mix(in srgb,var(--blue) 22%,var(--bg))"></i>defended</span>
+            <span><i style="border-color:var(--amber);border-width:5px"></i>foothold (user)</span>
+            <span><i style="border-color:var(--red);background:var(--red)"></i>seized (root), defender evicted</span>
+            <span><i style="border-color:var(--green);background:var(--green);width:11px;height:11px"></i>data packet</span>
+          </div>
+        </div>
+        <p class="xs dim" style="margin-top:6px">Illustration of one moment in a mission. Lines are radio links.</p>
+      </div>
+      <div class="col" style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="card tint-blue rv" style="--i:3"><h3 class="blue">Blue · defender <span class="pill" style="font-size:13px">ours, learned</span></h3><p>One per drone, <b>local view only</b>. Each step picks 1 of 56 actions: Retake, Remove, Block, Allow, Sleep. Evicted when its drone is seized; <b>rejoins</b> if a teammate recaptures it.</p></div>
+        <div class="card tint-green rv" style="--i:4"><h3 class="green">Green · mission traffic <span class="pill" style="font-size:13px">scripted</span></h3><p>Each drone sends <b>1 unit to a random drone</b> every step over the shortest path: 18 transfers per step. Every failed transfer costs <b>−1</b>.</p></div>
+        <div class="card tint-red rv" style="--i:5"><h3 class="red">Red · worm <span class="pill" style="font-size:13px">scripted</span></h3><p>Acts from drones it holds: <b>exploit</b> a neighbour (foothold), <b>seize</b> it next step (root, evicts blue), or <b>flood</b>, block, sleep. Switches behaviour with 10% chance per step.</p></div>
+        <div class="card tint-amber rv" style="--i:6"><h3 class="amber">Trojan · patient zero <span class="pill" style="font-size:13px">hidden</span></h3><p>With <b>5% chance per step</b> it fires on a random drone: red gets root at once and that defender is evicted. A supply-chain backdoor that keeps firing all mission.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="notes">Read the picture: the <b>Trojan</b> fired on drone 7 (red, defender gone). The worm on drone 11 is <b>exploiting</b> drone 12 (amber ring = foothold, its defender is still there and can Remove it next step). The defender on drone 8 is <b>retaking</b> drone 7. One data packet is delivered (4→3→2→6); another dies at seized relay 7. We only control <b>blue</b>; green, red and the Trojan are CybORG's scripts. The worm cannot start on its own, because red can only act from a drone it already holds: that is why the Trojan exists.</div>
+</section>
+
+<!-- OBJECTIVE / WHY RL / EXISTING -->
+<section class="slide" id="whyrl" data-part="1 · The problem" data-title="Objective, why RL, existing approaches">
+  <div class="sec rv" style="--i:0"><span class="part">1 · The problem</span> · objective and justification</div>
+  <h2 class="rv" style="--i:1">Why this needs reinforcement learning, not a fixed rule or a classifier</h2>
+  <div class="body">
+    <div class="g3">
+      <div class="card tint-blue rv" style="--i:2"><h3 class="blue">Objective</h3>
+        <p>Learn one defender policy, run on every drone, that <b>maximises mission data delivered</b> over 500 steps, measured on <b>unseen missions</b>, and beats the best hand-written rule.</p>
+        <p style="margin-top:10px">Score per step: \(r_t = -\#\text{failed transfers} \in [-18,\,0]\). Best possible return: 0.</p></div>
+      <div class="card rv" style="--i:3"><h3 class="amber">Why not a fixed rule?</h3>
+        <ul class="clean small" style="gap:8px">
+          <li class="r"><b>Over-reacting</b> hurts: blocking cuts the swarm's own links. React+Block delivers 7.5%, the same as doing nothing.</li>
+          <li class="a"><b>Under-reacting</b> hurts: purging only your own drone never recovers lost ones (18.6%).</li>
+          <li>The right action depends on a <b>hidden</b> state and <b>delayed</b> effects: a recapture now pays off hundreds of steps later.</li>
+        </ul></div>
+      <div class="card rv" style="--i:4"><h3 class="violet">Why not supervised learning?</h3>
+        <p>There are <b>no labels</b> for the "correct" defensive action. An action's value only shows up later, through the team reward. RL learns from that delayed signal directly.</p></div>
+    </div>
+    <div class="card rv" style="--i:5;margin-top:22px">
+      <h3>Existing approaches and what makes this hard</h3>
+      <div class="g3" style="gap:20px;margin-top:6px">
+        <p class="small"><b>Static IDS rules</b> (alert → block / reset): simple, but they trust every alert and ignore the bandwidth cost.</p>
+        <p class="small"><b>CAGE 1–2 deep RL</b> (DQN, PPO with hand-made wrappers): a <b>single</b> defender on an enterprise network.</p>
+        <p class="small"><b>CAGE 3</b> adds <b>18 decentralised</b> defenders, local views and one shared reward: credit assignment is the open challenge. We use CTDE and parameter sharing (as in MAPPO).</p>
+      </div>
+    </div>
+  </div>
+  <div class="notes">This slide answers the brief's four proposal questions: significance (previous slides), limits of existing approaches, why RL rather than a rule or a supervised model, and the specific objective. Numbers quoted here come from our evaluation on 30 unseen missions (results section).</div>
+</section>
+
+<!-- ENVIRONMENT -->
+<section class="slide" id="env" data-part="1 · The problem" data-title="The environment: CybORG / CAGE-3">
+  <div class="sec rv" style="--i:0"><span class="part">1 · The problem</span> · the environment</div>
+  <h2 class="rv" style="--i:1">CybORG DroneSwarm, CAGE Challenge 3, default settings</h2>
+  <div class="body">
+    <div class="row" style="gap:36px">
+      <div class="col rv" style="--i:2;flex:1.15">
+        <table class="t17 tight">
+          <tr><th>Setting</th><th>Value</th></tr>
+          <tr><td>Drones · mission length</td><td><b>18</b> · at most <b>500</b> steps</td></tr>
+          <tr><td>Map · radio range</td><td>100 × 100 · a link exists when two drones are <b>&lt; 30</b> units apart</td></tr>
+          <tr><td>Links per drone (measured)</td><td>no cap; 4.6 on average (max 12); swarm fully connected 84% of steps</td></tr>
+          <tr><td>Movement</td><td>flocking, at most 0.5 units / step, so links change gradually</td></tr>
+          <tr><td>Bandwidth</td><td><b>100 units per drone per step</b></td></tr>
+          <tr><td>Trojan</td><td>5% per step, random drone, straight to root</td></tr>
+          <tr><td>Retake · Remove</td><td>75% success, 10 bandwidth · 90% success, own drone</td></tr>
+          <tr><td>Worm exploit</td><td>50% success</td></tr>
+          <tr><td>Software</td><td>CybORG v3.1 <code>DroneSwarmScenarioGenerator</code>, PettingZoo wrapper</td></tr>
+        </table>
+      </div>
+      <div class="col stack" style="flex:.85">
+        <div class="card rv" style="--i:3"><h3>CAGE Challenge 3</h3><p>TTCP's open challenge for <b>autonomous cyber defence</b> (US, UK, CA, AU, NZ). CAGE 1–2 had one defender; CAGE 3 is the first with <b>many decentralised defenders</b> sharing one reward.</p></div>
+        <div class="card rv" style="--i:4"><h3>Fixed vs dynamic</h3><p><b>Fixed:</b> 18 drones, 500-step limit. <b>Dynamic within a mission:</b> links (every step), active defenders (0–18, evicted and rejoining), active red agents, and the end (early if every defender is evicted).</p></div>
+        <div class="card rv" style="--i:5"><h3>What we built on top</h3><p>A cached wrapper (35% faster, unit-tested to match the original), parallel rollouts, a 2D live viewer and 3D Blender replays.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="notes">If asked about the leaderboard: we use the CAGE-3 scenario with its defaults but <b>don't compare numerically</b>. The official script (<code>CybORG/Evaluation/evaluation.py</code>) stops before adding the final step's reward, so it never counts the swarm-lost penalty; our score does, and our protocol differs.</div>
+</section>
+
+<!-- ONE STEP -->
+<section class="slide" id="onestep" data-part="1 · The problem" data-title="One step of the simulation">
+  <div class="sec rv" style="--i:0"><span class="part">1 · The problem</span> · environment dynamics</div>
+  <h2 class="rv" style="--i:1">What happens in one step (×500 per mission)</h2>
+  <div class="body">
+    <div class="steps6">
+      <div class="card rv" style="--i:2"><span class="k">A</span><h3>Everyone acts</h3><p>Trojan, worm, 18 defenders and green choose <b>simultaneously</b>.</p></div>
+      <div class="card rv" style="--i:3"><span class="k">B</span><h3>Drones move</h3><p>Flocking moves every drone; links are recomputed.</p></div>
+      <div class="card rv" style="--i:4"><span class="k">C</span><h3>Resolve by priority</h3><p>Actions run in a fixed order (below), not in agent order.</p></div>
+      <div class="card rv" style="--i:5"><span class="k">D</span><h3>Data moves</h3><p>Each of the 18 transfers succeeds or fails (next slide).</p></div>
+      <div class="card rv" style="--i:6"><span class="k">E</span><h3>Reward</h3><p><b>−1 per failed transfer</b>, the same number for all 18 defenders.</p></div>
+      <div class="card rv" style="--i:7"><span class="k">F</span><h3>Observe</h3><p>Each defender gets <b>108 numbers</b> about its own drone.</p></div>
+    </div>
+    <h3 class="rv" style="--i:8;margin:30px 0 12px">Step C · resolution order (CybORG action priority)</h3>
+    <div class="chain rv" style="--i:9">
+      <span class="c">Block / Allow<small>priority 1</small></span><span class="to">→</span>
+      <span class="c red">Exploit<small>4</small></span><span class="to">→</span>
+      <span class="c green">Remove<small>5</small></span><span class="to">→</span>
+      <span class="c red">Seize<small>10</small></span><span class="to">→</span>
+      <span class="c blue">Retake<small>15</small></span><span class="to">→</span>
+      <span class="c">Send data · Flood · Sleep<small>99</small></span>
+    </div>
+    <div class="g3 rv" style="--i:10;margin-top:22px">
+      <p class="small"><b class="green">Remove runs between Exploit and Seize:</b> the worm needs 2 steps to take a drone, so a defender that cleans itself at once saves it.</p>
+      <p class="small"><b class="blue">Retake runs after Seize:</b> a drone lost this step can be recaptured in the same step.</p>
+      <p class="small"><b>Data goes last:</b> it travels through the network as it stands after all the fighting.</p>
+    </div>
+  </div>
+  <div class="notes">This is the transition function T in practice. Randomness comes from: the Trojan (5%), exploit (50%), retake (75%), remove (90%), the detection dice, the worm's behaviour switches and green's random destinations.</div>
+</section>
+
+<!-- DATA PATH -->
+<section class="slide" id="datapath" data-part="1 · The problem" data-title="Data path, failures and bandwidth">
+  <div class="sec rv" style="--i:0"><span class="part">1 · The problem</span> · where the reward comes from</div>
+  <h2 class="rv" style="--i:1">Data hops through relays, and four things can kill a transfer</h2>
+  <div class="body">
+    <div class="hop rv" style="--i:2;max-width:1000px">
+      <div class="d">4<small>sender</small></div><div class="w"></div><div class="d">9<small>relay</small></div><div class="w"></div>
+      <div class="d">12<small>relay</small></div><div class="w"></div><div class="d">15<small>receiver</small></div>
+      <span class="small muted" style="margin-left:18px">shortest path through the radio graph</span>
+    </div>
+    <div class="g4" style="margin-top:26px">
+      <div class="card tint-amber rv" style="--i:3"><h3>1 · No route</h3><p>The swarm has split into groups out of radio range.</p></div>
+      <div class="card tint-amber rv" style="--i:4"><h3>2 · Bandwidth</h3><p>A drone on the path is over 100 units this step.</p></div>
+      <div class="card tint-red rv" style="--i:5"><h3>3 · Seized relay</h3><p>A relay is under red <b>root</b> control: data intercepted.</p></div>
+      <div class="card tint-red rv" style="--i:6"><h3>4 · Blocked</h3><p>A relay is <b>blocking</b> the sender (also our own blocks).</p></div>
+    </div>
+    <div class="row" style="margin-top:26px;gap:30px;align-items:center">
+      <div class="col rv" style="--i:7">
+        <table class="t17 tight">
+          <tr><th>Traffic</th><th class="n">Bandwidth per drone it touches</th></tr>
+          <tr><td>Data packet (green) · exploit (red)</td><td class="n">1</td></tr>
+          <tr><td><b class="blue">Retake (blue)</b></td><td class="n"><b class="blue">10</b></td></tr>
+          <tr><td><b class="red">Flood (red)</b></td><td class="n"><b class="red">100</b> (saturates a drone alone)</td></tr>
+        </table>
+        <p class="xs muted" style="margin-top:8px">Charged on every drone on the path <b class="ink">and their radio neighbours</b> (radio is shared). Limit: 100 per drone per step.</p>
+      </div>
+      <div class="col card tint-blue rv" style="--i:8"><h3 class="blue">The trade-off the agent must learn</h3>
+        <p>Seized relays kill every route through them, so <b>recapturing matters</b>. But a recapture uses the same bandwidth (failure 2), so <b>holding back matters</b>. And blocking stops your own data (failure 4).</p></div>
+    </div>
+  </div>
+  <div class="notes">Code: <code>GreenDroneAgent.py</code> (random destination), <code>SendData.py</code> and <code>SimulationController.py</code> (the four failures). These four failure reasons explain every result: React+Block is as bad as no defence because of failure 4; recapturing everything wastes bandwidth because of failure 2.</div>
+</section>

@@ -1,0 +1,285 @@
+<!-- ===================== PART 3 · ALGORITHMS AND TRAINING ===================== -->
+
+<!-- BASELINES -->
+<section class="slide" id="baselines" data-part="3 · Algorithms &amp; training" data-title="Hand-written baselines">
+  <div class="sec rv" style="--i:0"><span class="part">3 · Algorithms &amp; training</span> · baselines first</div>
+  <h2 class="rv" style="--i:1">Blocking is self-harm. Recapturing is what works.</h2>
+  <div class="body top">
+    <div class="cs wide">
+      <div class="stack">
+        <div class="bars rv" style="--i:2">
+          <div class="bar" style="grid-template-columns:160px 1fr 70px"><span>Random</span><div class="t"><i style="--w:6%;--c:var(--grey)"></i></div><span class="v num">6.0%</span></div>
+          <div class="bar" style="grid-template-columns:160px 1fr 70px"><span>React+Block</span><div class="t"><i style="--w:7.5%;--c:var(--violet)"></i></div><span class="v num">7.5%</span></div>
+          <div class="bar" style="grid-template-columns:160px 1fr 70px"><span>Sleep</span><div class="t"><i style="--w:7.8%;--c:var(--grey)"></i></div><span class="v num">7.8%</span></div>
+          <div class="bar" style="grid-template-columns:160px 1fr 70px"><span>Remove</span><div class="t"><i style="--w:18.6%;--c:var(--grey)"></i></div><span class="v num">18.6%</span></div>
+          <div class="bar" style="grid-template-columns:160px 1fr 70px"><span>Patrol</span><div class="t"><i style="--w:26.9%;--c:var(--grey)"></i></div><span class="v num">26.9%</span></div>
+          <div class="bar" style="grid-template-columns:160px 1fr 70px"><span><b>React+Retake</b></span><div class="t"><i style="--w:62.8%;--c:var(--amber)"></i></div><span class="v num amber">62.8%</span></div>
+        </div>
+        <p class="small muted rv" style="--i:3">Mission data delivered, 30 unseen missions. <b class="amber">React+Retake</b> (purge if infected, recapture whoever attacks you, else purge) is the bar every learner must clear, and later the <b class="ink">teacher</b> of our main agent.</p>
+      </div>
+      <div class="rv" style="--i:4"><!--CODE src/cyborg_rl/policies.py 59-70--></div>
+    </div>
+  </div>
+  <div class="notes">React+Block is no better than doing nothing: blocking cuts the swarm's own links (failure reason 4). Random acts over the raw 56 actions, so 64% of its picks are Block/Allow. Each rule is a lambda over the parsed observation returning a macro index; <code>macro_to_raw</code> turns it into a CybORG action.</div>
+</section>
+
+<!-- LADDER -->
+<section class="slide" id="ladder" data-part="3 · Algorithms &amp; training" data-title="The course ladder">
+  <div class="sec rv" style="--i:0"><span class="part">3 · Algorithms &amp; training</span> · every method from the course, one protocol</div>
+  <h2 class="rv" style="--i:1">From k-armed bandits to policy gradients, on the same 30 unseen missions</h2>
+  <div class="body">
+    <div class="ladder">
+      <div class="step ok rv" style="--i:2"><span class="k">1</span><b>k-armed bandit</b><small>picks the best rule · UCB 99.7%</small><span class="s green">✓</span></div>
+      <div class="step ok rv" style="--i:3"><span class="k">2</span><b>DP · value iteration</b><small>learned 24-state model</small><span class="s num">59.9%</span></div>
+      <div class="step ok rv" style="--i:4"><span class="k">3</span><b>Monte Carlo control</b><small>first-visit, whole returns</small><span class="s num">62.7%</span></div>
+      <div class="step mid rv" style="--i:5"><span class="k">4</span><b>SARSA</b><small>one-step TD, on-policy</small><span class="s num amber">49.7%</span></div>
+      <div class="step ok rv" style="--i:6"><span class="k">5</span><b>Q-learning</b><small>one-step TD, off-policy</small><span class="s num">59.0%</span></div>
+      <div class="step bad rv" style="--i:7"><span class="k">6</span><b>Double DQN</b><small>degrades as ε decays</small><span class="s num red">19.7%</span></div>
+      <div class="step bad rv" style="--i:8"><span class="k">7</span><b>REINFORCE</b><small>lr 10⁻³ collapses · 10⁻⁴ slow</small><span class="s num red">7.8–42.4%</span></div>
+      <div class="step mid rv" style="--i:9"><span class="k">8</span><b>PPO from scratch</b><small>macro 46.1% · raw 10.1%</small><span class="s num amber">46.1%</span></div>
+      <div class="step best rv" style="--i:10"><span class="k">9</span><b>BC + PPO (ours)</b><small>imitate, then improve · 3 seeds</small><span class="s num blue">67.2%</span></div>
+    </div>
+    <p class="rv muted small" style="--i:11;margin-top:20px">Mission data delivered. Best hand-written rule: 62.8%. Green = reaches rule level, amber = partly works, red = fails. The next slides map each algorithm to our problem and to the code.</p>
+  </div>
+  <div class="notes">Tell the story in colour. The interesting question is <b>why</b> one-step TD and from-scratch deep RL fail here; the signal-to-noise slide answers it. All learners share one interface (<code>policy.act(obs, t)</code>), so the same evaluation, viewer and demo code runs every one of them.</div>
+</section>
+
+<!-- BANDIT -->
+<section class="slide" id="bandit" data-part="3 · Algorithms &amp; training" data-title="1 · k-armed bandit">
+  <div class="sec rv" style="--i:0"><span class="part">3 · Algorithms</span> · 1 · k-armed bandit (S&amp;B ch. 2) · <span class="mono">agents/bandit.py</span></div>
+  <h2 class="rv" style="--i:1">Bandits pick the best fixed rule, but can never beat it</h2>
+  <div class="body top">
+    <div class="cs">
+      <div class="stack">
+        <div class="eqs rv" style="--i:2">
+          <div class="eq">\[A_t=\arg\max_a\Big[Q_t(a)+c\sqrt{\tfrac{\ln t}{N_t(a)}}\Big]\]<div class="cap">UCB (c = 0.2)</div></div>
+          <div class="eq">\[Q_{n+1}=Q_n+\tfrac{1}{n}\big(R_n-Q_n\big)\]<div class="cap">sample average (ε-greedy, UCB)</div></div>
+          <div class="eq">\[H_{t+1}(a)=H_t(a)+\alpha\,(R_t-\bar R_t)\big(\mathbf{1}[a=A_t]-\pi_t(a)\big)\]<div class="cap">gradient bandit (α = 0.1)</div></div>
+        </div>
+        <div class="maps rv" style="--i:3"><h4>Maps to our problem</h4><p><b>Arm</b> = one of 6 rules · <b>pull</b> = a whole 500-step mission · <b>reward</b> = share of data delivered ∈ [0, 1] · <b>no state</b>. 40 real missions per arm, then 2000 runs × 300 pulls resampled from them.</p></div>
+      </div>
+      <div class="stack rv" style="--i:4">
+        <!--CODE src/cyborg_rl/agents/bandit.py 44-56-->
+        <!--CODE src/cyborg_rl/agents/bandit.py 57-66-->
+        <div class="res"><span class="pill green">UCB 99.7% optimal · regret 3.2</span><span class="pill">optimistic 99.3%</span><span class="pill">ε=0.1 92% · regret 28.8</span><span class="pill">gradient 84%</span><span class="pill red">ε=0.01 49%</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="notes">A pull costs a full simulation (~5 s), so we recorded 40 real CybORG missions per arm and replay bandit runs by sampling from those outcomes (as in Sutton &amp; Barto Fig. 2.2–2.6). ε = 0.01 locks onto an early favourite. All bandits find React+Retake; with no state, the best rule is the ceiling: this motivates full RL.</div>
+</section>
+
+<!-- DP -->
+<section class="slide" id="dp" data-part="3 · Algorithms &amp; training" data-title="2 · DP: value iteration">
+  <div class="sec rv" style="--i:0"><span class="part">3 · Algorithms</span> · 2 · dynamic programming (S&amp;B ch. 4) · <span class="mono">agents/tabular.py</span></div>
+  <h2 class="rv" style="--i:1">DP needs a model, so we learn one and solve it with value iteration</h2>
+  <div class="body top">
+    <div class="cs">
+      <div class="stack">
+        <div class="eqs rv" style="--i:2">
+          <div class="eq">\[\hat P(s'\mid s,a)=\frac{N(s,a,s')}{N(s,a)},\qquad \hat R(s,a)=\frac{1}{N(s,a)}\sum \tilde r\]<div class="cap">certainty-equivalence model from experience</div></div>
+          <div class="eq">\[V_{k+1}(s)=\max_{a}\Big[\hat R(s,a)+\gamma\sum_{s'}\hat P(s'\mid s,a)\,V_k(s')\Big]\]<div class="cap">value iteration until max change &lt; 10⁻⁸</div></div>
+        </div>
+        <div class="maps rv" style="--i:3"><h4>Maps to our problem</h4><p><b>24 states × 5 macros</b>, one table shared by all agents, γ = 0.95. First half of training acts randomly (ε = 1) to fit the model, then greedily. Unvisited pairs: self-loop with reward −1.</p></div>
+        <div class="res rv" style="--i:4"><span class="pill">59.9% delivered</span><span class="pill">160 missions</span></div>
+      </div>
+      <div class="stack rv" style="--i:5">
+        <!--CODE src/cyborg_rl/agents/tabular.py 144-154-->
+        <!--CODE src/cyborg_rl/agents/tabular.py 105-114-->
+      </div>
+    </div>
+  </div>
+  <div class="notes">CybORG does not expose P and R analytically, so classic DP is impossible directly: we estimate them by counting (certainty equivalence), then run textbook value iteration on the learned model. Line 133 sets ε = 1 for the first half of iterations, 0 afterwards. Reaches rule level because the solved model is not affected by one-step noise.</div>
+</section>
+
+<!-- MC -->
+<section class="slide" id="mc" data-part="3 · Algorithms &amp; training" data-title="3 · Monte Carlo control">
+  <div class="sec rv" style="--i:0"><span class="part">3 · Algorithms</span> · 3 · Monte Carlo control (S&amp;B ch. 5.4) · <span class="mono">agents/tabular.py</span></div>
+  <h2 class="rv" style="--i:1">First-visit Monte Carlo: average whole returns, no bootstrapping</h2>
+  <div class="body top">
+    <div class="cs">
+      <div class="stack">
+        <div class="eqs rv" style="--i:2">
+          <div class="eq">\[G_t=\sum_{k=0}^{T-t-1}\gamma^{k}\,\tilde r_{t+k+1}\;\big(+\,\gamma^{T-t}\max_a Q(s_{\text{last}},a)\ \text{if evicted}\big)\]<div class="cap">return of an agent's segment</div></div>
+          <div class="eq">\[N(s,a)\leftarrow N(s,a)+1,\qquad Q(s,a)\leftarrow Q(s,a)+\frac{G_t-Q(s,a)}{N(s,a)}\]<div class="cap">first visit of (s, a) only</div></div>
+        </div>
+        <div class="maps rv" style="--i:3"><h4>Maps to our problem</h4><p>One return per <b>agent segment</b> (until mission end or eviction). ε-soft behaviour, ε decays 0.5 → 0.05. Whole returns avoid the one-step bias that hurts TD here.</p></div>
+        <div class="res rv" style="--i:4"><span class="pill green">62.7% delivered · rule level</span><span class="pill">160 missions</span></div>
+      </div>
+      <div class="rv" style="--i:5"><!--CODE src/cyborg_rl/agents/tabular.py 85-102--></div>
+    </div>
+  </div>
+  <div class="notes">Line 89: the return of a segment that ended by eviction (not the episode end) bootstraps from max Q of its last state: the truncation rule again. The running average with 1/N is the incremental sample mean of first-visit returns.</div>
+</section>
+
+<!-- TD -->
+<section class="slide" id="td" data-part="3 · Algorithms &amp; training" data-title="4–5 · SARSA and Q-learning">
+  <div class="sec rv" style="--i:0"><span class="part">3 · Algorithms</span> · 4–5 · TD control (S&amp;B ch. 6.4–6.5) · <span class="mono">agents/tabular.py</span></div>
+  <h2 class="rv" style="--i:1">SARSA and Q-learning: one-step targets, one line apart in the code</h2>
+  <div class="body top">
+    <div class="cs">
+      <div class="stack">
+        <div class="eqs rv" style="--i:2">
+          <div class="eq">\[Q(s,a)\leftarrow Q(s,a)+\alpha\big[\tilde r+\gamma\,Q(s',a')-Q(s,a)\big]\]<div class="cap">SARSA: the next action actually taken (on-policy)</div></div>
+          <div class="eq">\[Q(s,a)\leftarrow Q(s,a)+\alpha\big[\tilde r+\gamma\max_{a'}Q(s',a')-Q(s,a)\big]\]<div class="cap">Q-learning: the greedy next action (off-policy)</div></div>
+        </div>
+        <div class="maps rv" style="--i:3"><h4>Maps to our problem</h4><p>α = 0.05, γ = 0.95, ε 0.5 → 0.05, same 24 × 5 table. A retake's bandwidth cost is in the <b>immediate</b> \(\tilde r\); its benefit is delayed and shared, so one-step targets drift.</p></div>
+        <div class="res rv" style="--i:4"><span class="pill amber">SARSA 49.7%</span><span class="pill">Q-learning 59.0%</span><span class="pill">160 missions each</span></div>
+      </div>
+      <div class="rv" style="--i:5"><!--CODE src/cyborg_rl/agents/tabular.py 65-82--></div>
+    </div>
+  </div>
+  <div class="notes">Lines 75–79 are the only difference: max over the next state (Q-learning) vs the next action this agent actually took (SARSA). Deviation from fully online TD: experience is collected 4 missions at a time in parallel, then the updates are applied in time order, so the behaviour policy is refreshed per batch (stated in the report).</div>
+</section>
+
+<!-- DQN -->
+<section class="slide" id="dqn" data-part="3 · Algorithms &amp; training" data-title="6 · Double DQN">
+  <div class="sec rv" style="--i:0"><span class="part">3 · Algorithms</span> · 6 · Double DQN (Mnih 2015; van Hasselt 2016) · <span class="mono">agents/dqn.py</span></div>
+  <h2 class="rv" style="--i:1">Double DQN: Q-learning with a neural network, replay and a target network</h2>
+  <div class="body top">
+    <div class="cs">
+      <div class="stack">
+        <div class="eqs rv" style="--i:2">
+          <div class="eq">\[y=\tilde r+\gamma\,(1-d)\;Q_{\bar\theta}\big(x',\ \arg\max_{a'}Q_{\theta}(x',a')\big)\]<div class="cap">online net picks, target net evaluates</div></div>
+          <div class="eq">\[\mathcal{L}(\theta)=\mathrm{Huber}\big(Q_\theta(x,a)-y\big),\qquad \bar\theta\leftarrow(1-\tau)\,\bar\theta+\tau\,\theta\]<div class="cap">τ = 0.005 Polyak averaging</div></div>
+        </div>
+        <div class="maps rv" style="--i:3"><h4>Maps to our problem</h4><p>\(x\) = 136 features → MLP 256-256 → <b>5 macro Q-values</b>. Replay 300k transitions, 600 updates of batch 256 per iteration, ε 1 → 0.05 over 240 missions. Evicted: \(d=0\), bootstrap (truncation).</p></div>
+        <div class="res rv" style="--i:4"><span class="pill red">19.7% delivered</span><span class="pill">320 missions</span></div>
+      </div>
+      <div class="stack rv" style="--i:5">
+        <!--CODE src/cyborg_rl/agents/dqn.py 79-80-->
+        <!--CODE src/cyborg_rl/agents/dqn.py 88-100-->
+      </div>
+    </div>
+  </div>
+  <div class="notes">Why it fails: it inherits the one-step bootstrap of Q-learning, now with function-approximation noise. Performance <b>drops as ε decays</b>: the greedy policy prefers cheap passive actions because the retake's cost is immediate and its benefit is not visible in one step. Only 24% of its recaptures hit a drone that was actually flagged.</div>
+</section>
+
+<!-- REINFORCE -->
+<section class="slide" id="reinforce" data-part="3 · Algorithms &amp; training" data-title="7 · REINFORCE with baseline">
+  <div class="sec rv" style="--i:0"><span class="part">3 · Algorithms</span> · 7 · REINFORCE (Williams 1992) · <span class="mono">agents/pg.py</span></div>
+  <h2 class="rv" style="--i:1">REINFORCE with a learned baseline: unbiased, but very noisy here</h2>
+  <div class="body top">
+    <div class="cs">
+      <div class="stack">
+        <div class="eqs rv" style="--i:2">
+          <div class="eq">\[\nabla_\theta J=\mathbb{E}\Big[\sum_t\nabla_\theta\log\pi_\theta(a_t\mid x_t)\,\big(G_t-V_\phi(x_t)\big)\Big]\]<div class="cap">policy gradient with value baseline</div></div>
+          <div class="eq">\[G_t=\tilde r_{t+1}+\gamma\,G_{t+1}\]<div class="cap">Monte Carlo return, computed backwards</div></div>
+        </div>
+        <div class="maps rv" style="--i:3"><h4>Maps to our problem</h4><p>Shared actor over the 5 macros, critic as baseline, advantages normalised per batch. A <b>learning-rate study</b>: lr 10⁻³ vs 10⁻⁴.</p></div>
+        <div class="res rv" style="--i:4"><span class="pill red">lr 10⁻³: 7.8% · collapses to "always Sleep"</span><span class="pill amber">lr 10⁻⁴: 42.4%</span></div>
+      </div>
+      <div class="stack rv" style="--i:5">
+        <!--CODE src/cyborg_rl/agents/pg.py 46-51-->
+        <!--CODE src/cyborg_rl/agents/pg.py 87-88-->
+      </div>
+    </div>
+  </div>
+  <div class="notes">REINFORCE and PPO share <code>pg.py</code>: the same network, rollout and loss code, only the advantage (lines 46–51 vs 52–60) and the policy loss (line 88 vs 81–84) differ. At lr 1e-3 the policy collapses to Sleep and its numbers equal the Sleep baseline exactly (−8,300; swarm lost in 77% of missions). At lr 1e-4 it improves, but too slowly for our budget.</div>
+</section>
+
+<!-- PPO -->
+<section class="slide" id="ppo" data-part="3 · Algorithms &amp; training" data-title="8 · PPO with GAE">
+  <div class="sec rv" style="--i:0"><span class="part">3 · Algorithms</span> · 8 · PPO (Schulman 2017) + GAE · <span class="mono">agents/pg.py</span></div>
+  <h2 class="rv" style="--i:1">PPO: actor-critic with advantage estimates and a clipped update</h2>
+  <div class="body top">
+    <div class="cs">
+      <div class="stack">
+        <div class="eqs rv" style="--i:2">
+          <div class="eq">\[\delta_t=\tilde r_{t+1}+\gamma V(x_{t+1})-V(x_t),\qquad \hat A_t=\delta_t+\gamma\lambda\,\hat A_{t+1}\]<div class="cap">GAE, λ = 0.95, γ = 0.99</div></div>
+          <div class="eq">\[\begin{aligned}L^{\mathrm{CLIP}}&=\mathbb{E}\Big[\min\big(\rho_t\hat A_t,\ \mathrm{clip}(\rho_t,1-\epsilon,1+\epsilon)\,\hat A_t\big)\Big]\\ \rho_t&=\frac{\pi_\theta(a_t\mid x_t)}{\pi_{\theta_{\mathrm{old}}}(a_t\mid x_t)}\end{aligned}\]<div class="cap">ε = 0.2, 6 epochs, minibatch 2048</div></div>
+          <div class="eq">\[\mathcal{L}=-L^{\mathrm{CLIP}}+0.5\,\mathrm{Huber}\big(V-\hat G\big)-c_H\,\mathcal{H}[\pi_\theta]\]<div class="cap">c_H = 0.003 (scratch) · 0.01 (main agent) · grad-norm clip 0.5</div></div>
+        </div>
+        <div class="res rv" style="--i:3"><span class="pill amber">scratch, macro: 46.1%</span><span class="pill red">scratch, raw 56: 10.1%</span></div>
+      </div>
+      <div class="stack rv" style="--i:4">
+        <!--CODE src/cyborg_rl/agents/pg.py 52-60-->
+        <!--CODE src/cyborg_rl/agents/pg.py 80-84-->
+        <!--CODE src/cyborg_rl/agents/pg.py 89-90-->
+      </div>
+    </div>
+  </div>
+  <div class="notes">GAE is the backward recursion on lines 55–59; at an eviction the last value bootstraps (v_next_end). The clip on line 83 keeps each update close to the data-collecting policy. From scratch PPO improves steadily but too slowly; on the raw 56 actions it wastes moves on blocks. The fix is to start it from the rule: next slides.</div>
+</section>
+
+<!-- NETWORK -->
+<section class="slide" id="network" data-part="3 · Algorithms &amp; training" data-title="Network: shared actor, centralised critic">
+  <div class="sec rv" style="--i:0"><span class="part">3 · Algorithms &amp; training</span> · agent architecture · <span class="mono">agents/nn.py</span></div>
+  <h2 class="rv" style="--i:1">One shared actor on every drone; a critic that sees the true state in training only</h2>
+  <div class="body top">
+    <div class="stack" style="gap:14px">
+      <div class="net rv" style="--i:2">
+        <div class="n" style="border-color:var(--blue)"><b>own features</b>\(x^{i}_t\in\mathbb{R}^{136}\)</div><div class="a"></div>
+        <div class="n" style="border-color:var(--blue)"><b>actor MLP</b>136 → 256 → 256 (tanh)</div><div class="a"></div>
+        <div class="n" style="border-color:var(--blue)"><b>\(\pi_\theta(a\mid x^{i}_t)\)</b>5 macro logits (or 56 raw)</div>
+      </div>
+      <div class="net rv" style="--i:3">
+        <div class="n" style="border-color:var(--violet);border-style:dashed"><b>features + true state</b>\([x^{i}_t,\ s_t]\in\mathbb{R}^{136+58}\)</div><div class="a"></div>
+        <div class="n" style="border-color:var(--violet);border-style:dashed"><b>critic MLP</b>194 → 256 → 256 (tanh)</div><div class="a"></div>
+        <div class="n" style="border-color:var(--violet);border-style:dashed"><b>\(V_\phi(x^{i}_t,s_t)\)</b>training only</div>
+      </div>
+    </div>
+    <div class="cs" style="margin-top:18px">
+      <div class="stack">
+        <div class="eq rv" style="--i:4">\[s_t\in\mathbb{R}^{58}=\underbrace{18\times(\text{defender},\text{foothold},\text{seized})}_{54}+\underbrace{3}_{\text{counts}}+\underbrace{1}_{t/500}\]</div>
+        <p class="small muted rv" style="--i:5"><b class="ink">CTDE</b> (as in MAPPO): the critic's extra input lowers the variance of advantages; the deployed actor never sees privileged information. For raw actions a <b class="ink">factored head</b> \(\pi(\text{type})\,\pi(\text{target}\mid\text{type})\) starts uniform over the 5 types.</p>
+      </div>
+      <div class="stack rv" style="--i:6">
+        <!--CODE src/cyborg_rl/agents/nn.py 16-22-->
+        <!--CODE src/cyborg_rl/agents/nn.py 39-41-->
+        <!--CODE src/cyborg_rl/rollout.py 36-36-->
+      </div>
+    </div>
+  </div>
+  <div class="notes">Parameter sharing: one network for all 18 agents, the one-hot agent id is in the features. Factored head: a flat softmax over 56 starts with 64% of its mass on Block/Allow, which cuts the swarm's own links; the factored head starts at 20% per action type. The final actor layer is initialised small (orthogonal, gain 0.01) so the initial policy is near-uniform.</div>
+</section>
+
+<!-- BC + PPO -->
+<section class="slide" id="bcppo" data-part="3 · Algorithms &amp; training" data-title="9 · Main agent: BC + PPO">
+  <div class="sec rv" style="--i:0"><span class="part">3 · Algorithms</span> · 9 · our main agent · <span class="mono">agents/pg.py</span></div>
+  <h2 class="rv" style="--i:1">Imitate the best rule, then let PPO improve on it</h2>
+  <div class="body top">
+    <div class="pipe rv" style="--i:2">
+      <div class="card tint-amber" style="padding:14px 18px"><h3 class="amber">1 · Behaviour cloning</h3><p class="small">24 teacher missions of React+Retake, <b>186,267</b> decisions, 8 epochs → <b>95%</b> agreement.</p></div>
+      <div class="arrow"></div>
+      <div class="card tint-blue" style="padding:14px 18px"><h3 class="blue">2 · PPO fine-tuning</h3><p class="small">80 iterations × 4 = <b>320 missions</b>, lr 3·10⁻⁴, entropy 0.01, centralised critic.</p></div>
+      <div class="arrow"></div>
+      <div class="card tint-green" style="padding:14px 18px"><h3 class="green">3 · Credit</h3><p class="small">+2 / +1 when <b>my</b> Retake / Remove succeeds. 3 training seeds.</p></div>
+    </div>
+    <div class="cs" style="margin-top:16px">
+      <div class="stack">
+        <div class="eq rv" style="--i:3">\[\mathcal{L}_{\mathrm{BC}}=\underbrace{\mathrm{CE}\big(\pi_\theta(\cdot\mid x),\,m^{\text{teacher}}\big)}_{\text{actor copies the rule}}+0.5\,\underbrace{\mathrm{Huber}\big(V_\phi(x,s),\,G^{\text{teacher}}\big)}_{\text{critic learns its returns}}\]</div>
+        <p class="small muted rv" style="--i:4">The critic's output bias starts at the mean teacher return (line 160), so the first PPO advantages are meaningful. This turns <b class="ink">searching</b> for a policy into <b class="ink">improving</b> one (as AlphaStar did: imitation first, then RL).</p>
+      </div>
+      <div class="stack rv" style="--i:5">
+        <!--CODE src/cyborg_rl/agents/pg.py 109-111-->
+        <!--CODE src/cyborg_rl/agents/pg.py 159-171-->
+      </div>
+    </div>
+  </div>
+  <div class="notes">Run it: <code>python scripts/train.py ppo --macro --bc react_retake --lr 3e-4 --ent-coef 0.01 --suffix _bc --seed 0 --iters 80</code>. Teacher missions use their own seeds (seed × 100,000 + 90,000), disjoint from evaluation. If asked "isn't this just copying?": cloning alone gets 60.3%; the RL stage adds +617 per mission (p &lt; 0.001), see results.</div>
+</section>
+
+<!-- TRAINING & LOGGING -->
+<section class="slide" id="training" data-part="3 · Algorithms &amp; training" data-title="Training procedure and logging">
+  <div class="sec rv" style="--i:0"><span class="part">3 · Algorithms &amp; training</span> · training procedure</div>
+  <h2 class="rv" style="--i:1">One training loop, logged every iteration, seeds kept apart from evaluation</h2>
+  <div class="body top">
+    <div class="cs wide">
+      <div class="stack">
+        <table class="t17 tight rv" style="--i:2">
+          <tr><th>Method</th><th class="n">Training missions</th></tr>
+          <tr><td>Bandit</td><td class="n">40 per arm (recorded)</td></tr>
+          <tr><td>DP · MC · SARSA · Q-learning</td><td class="n">160 each</td></tr>
+          <tr><td>REINFORCE · PPO scratch</td><td class="n">240 each</td></tr>
+          <tr><td>Double DQN</td><td class="n">320</td></tr>
+          <tr class="hl"><td>BC + PPO (×3 seeds)</td><td class="n">24 + 320 each</td></tr>
+          <tr><td>Ablations (1 seed)</td><td class="n">240 each</td></tr>
+        </table>
+        <div class="card rv" style="--i:3;padding:12px 16px"><p class="small"><b>Logged per iteration</b> (<span class="mono">results/train/&lt;algo&gt;/seed&lt;k&gt;/log.csv</span>): return mean/std, delivery, loss rate, defenders alive; plus π-loss, value loss, entropy, clip fraction, approx-KL (PPO), TD error (tabular), TD loss, mean Q, ε, buffer (DQN).</p></div>
+        <p class="xs muted rv" style="--i:4">Training seeds: seed × 100,000 + offset. Evaluation seeds ≥ 10,000,000, never trained on. 4 missions run in parallel per iteration.</p>
+      </div>
+      <div class="rv" style="--i:5"><div class="code f12"><!--CODE src/cyborg_rl/agents/pg.py 109-127--></div></div>
+    </div>
+  </div>
+  <div class="notes">Every learner is started from one entry point: <code>python scripts/train.py &lt;algo&gt; --seed k</code>. Each run writes config.json, log.csv and checkpoints (best.pt / last.pt). The learning-curve and PPO-diagnostic figures (next part) are drawn straight from these logs.</div>
+</section>

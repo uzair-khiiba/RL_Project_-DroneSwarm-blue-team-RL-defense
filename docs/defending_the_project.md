@@ -36,7 +36,7 @@ The task contains every hard part of RL the course covered, in one place:
 | MDP / POMDP | defenders see only a local, noisy view |
 | Delayed reward and credit assignment | a recapture costs bandwidth now and pays off hundreds of steps later |
 | DP, MC, TD | each behaves differently, and we explained why |
-| Function approximation (DQN) | 138 features, too many states for a table |
+| Function approximation (DQN) | 136 features, too many states for a table |
 | Policy gradients, actor-critic, PPO | the method that finally worked, after a warm start |
 | Multi-agent learning | 18 agents and one shared reward |
 
@@ -195,5 +195,15 @@ recapture (costly, helps later), quarantine ≈ block (stops spread but also cut
 - [ ] **Know one failure and one honest limitation by heart:**
   - DQN collapsed (one-step TD on a delayed, shared reward)
   - "beats the rule" is borderline (p = 0.058) at 30 missions
+- [ ] **Lead with the solid results**, not the rule comparison: RL improves on its own imitation start
+      (+617, p < 0.001), and it is the best policy in 4/4 unseen scenarios (2 significant after Bonferroni).
+- [ ] **Rehearse the three questions you are most likely to get** (answers in `project_explained.md`):
+  - *Why is eviction treated as truncation?* All rewards are negative, so a 0-valued terminal state would make
+    getting evicted look good (reward hack). We bootstrap from the agent's value instead (§3.3).
+  - *Why is BC needed?* One defender's action barely moves the shared reward (SNR < 0.03), so PPO from scratch
+    gets almost no signal. Cloning the rule starts it at rule-level play, and RL then only has to *improve*
+    (§7 and "Why didn't you just train PPO from scratch longer?"). The ablation proves it: without BC, 46% vs 68% delivered.
+  - *What did it learn?* Under malicious traffic the rule always retakes. The agent retakes 70%, purges 15% and
+    sleeps 13%: it holds back about 28% of recaptures that would waste bandwidth (§8).
 - [ ] **Both team members** should be able to explain §7 of `project_explained.md` (the signal-to-noise insight).
 - [x] **Slides**: `slides/index.html` (20 animated slides; open in a browser, ←/→ to move, F fullscreen, N speaker notes).
